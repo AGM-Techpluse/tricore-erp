@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriCore ERP — One Isolated Core for Tech Operations</title>
+
+  <!-- Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050814',
+            surface: '#0B1024',
+            cobalt: '#3B82F6',
+            indigoDeep: '#2541B2',
+            skyElectric: '#38BDF8',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS (DARK DEFAULT + FULL LIGHT MODE)
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg-canvas: #050814;
+      --bg-surface: #0B1024;
+      --bg-card: rgba(11, 16, 36, 0.86);
+      --bg-card-solid: #0B1024;
+      --bg-header-scrolled: rgba(5, 8, 20, 0.86);
+      --bg-pill: rgba(255, 255, 255, 0.05);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --shadow-card: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --shadow-dock: 0 18px 44px -10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --bento-bg: linear-gradient(180deg, rgba(15, 23, 46, 0.84) 0%, rgba(10, 15, 32, 0.94) 100%);
+      --mockup-bg: #070B19;
+      --mockup-row: rgba(255, 255, 255, 0.032);
+      --folder-front: linear-gradient(160deg, rgba(147, 197, 253, 0.34) 0%, rgba(59, 130, 246, 0.50) 52%, rgba(29, 78, 216, 0.68) 100%);
+      --folder-shadow: 0 38px 76px -14px rgba(37, 99, 235, 0.48), 0 16px 34px -10px rgba(0, 0, 0, 0.7);
+      --neon-aura-mid: rgba(56, 189, 248, 0.52);
+      --neon-aura-outer: rgba(37, 99, 235, 0.36);
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-surface: #F8FAFC;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card-solid: #FFFFFF;
+      --bg-header-scrolled: rgba(255, 255, 255, 0.88);
+      --bg-pill: rgba(15, 23, 42, 0.045);
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --shadow-card: 0 24px 56px -18px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      --shadow-dock: 0 16px 38px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --bento-bg: linear-gradient(180deg, #F8FAFF 0%, #F1F5FF 100%);
+      --mockup-bg: #F8FAFC;
+      --mockup-row: rgba(15, 23, 42, 0.03);
+      --folder-front: linear-gradient(160deg, rgba(219, 234, 254, 0.72) 0%, rgba(96, 165, 250, 0.56) 52%, rgba(37, 99, 235, 0.66) 100%);
+      --folder-shadow: 0 36px 66px -14px rgba(37, 99, 235, 0.34), 0 14px 28px -10px rgba(15, 23, 42, 0.12);
+      --neon-aura-mid: rgba(56, 189, 248, 0.42);
+      --neon-aura-outer: rgba(37, 99, 235, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    /* ==========================================================================
+       2. TACTILE GLOSSY BUTTONS
+       ========================================================================== */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(180deg, #4B8BFF 0%, #2563EB 100%);
+      color: #FFFFFF;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 24px rgba(37, 99, 235, 0.4);
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.26) 50%, transparent 78%);
+      transform: translateX(-125%);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1.5px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px rgba(37, 99, 235, 0.52);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:hover::after {
+      transform: translateX(125%);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .btn-hero-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-weight: 500;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-hero-glass:hover {
+      transform: translateY(-1.5px);
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    /* ==========================================================================
+       3. EXECUTIVE HEADER & MEGA MENUS
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 14px 0;
+    }
+
+    .site-header.over-hero {
+      background: rgba(5, 8, 20, 0.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .site-header.scrolled {
+      padding: 10px 0;
+      background: var(--bg-header-scrolled);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.25);
+      color: var(--text-primary);
+    }
+
+    .mega-dropdown {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.5);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      color: var(--text-primary);
+    }
+
+    .nav-item-group:hover .mega-dropdown,
+    .nav-item-group:focus-within .mega-dropdown {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       4. EXPANDED HERO ATMOSPHERE + ZERO-SEAM NEON FALLING-LIGHT CONDUIT
+       ========================================================================== */
+    .hero-atmosphere {
+      position: relative;
+      background: linear-gradient(180deg, #050814 0%, #071030 34%, #0E236D 68%, #1D4ED8 89%, #2563EB 97%, #2563EB 100%);
+      color: #FFFFFF;
+    }
+
+    .hero-grid-overlay {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 80% 72% at 50% 35%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 35%, #000 30%, transparent 100%);
+    }
+
+    .logo-ambient-glow {
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(37, 99, 235, 0.12) 38%, rgba(5, 8, 20, 0) 70%);
+    }
+
+    #particle-canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    /* DOCUMENT-SYNCED WEBGL SDF FLUID PLASMA BEAM CANVAS (ZERO SCROLL LAG) */
+    .fluid-beam-canvas {
+      position: absolute;
+      top: -190px;
+      bottom: -190px;
+      left: 0;
+      width: 100%;
+      height: calc(100% + 380px);
+      pointer-events: none;
+      z-index: 15;
+      display: block;
+    }
+
+    [data-beam-obstacle="card"] {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ==========================================================================
+       5. CARDS, BENTO SURFACES, DOCK & FROSTED GLASSMORPHIC FOLDER
+       ========================================================================== */
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .bento-card {
+      position: relative;
+      z-index: 20;
+      background: var(--bento-bg);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      border-radius: 28px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .dock-item {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 8px 18px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-item:hover {
+      transform: translateY(-5px) scale(1.08);
+    }
+
+    .dock-item.active {
+      transform: translateY(-8px) scale(1.16);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 16px 32px -6px rgba(37, 99, 235, 0.55);
+    }
+
+    .dock-tooltip {
+      position: absolute;
+      bottom: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      white-space: nowrap;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-card-solid);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .dock-item:hover .dock-tooltip,
+    .dock-item.active .dock-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Standalone Frosted Glassmorphic 3D Vault Folder (NO top inflow UI) */
+    .glass-folder-stage {
+      position: relative;
+      width: 320px;
+      height: 238px;
+      margin: 0 auto;
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .folder-back {
+      position: absolute;
+      inset: 16px 0 0 0;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      left: 20px;
+      width: 118px;
+      height: 30px;
+      border-radius: 14px 18px 0 0;
+      background: linear-gradient(180deg, #60A5FA 0%, #3B82F6 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .folder-secret-card {
+      position: absolute;
+      left: 50%;
+      width: 186px;
+      height: 92px;
+      border-radius: 18px;
+      padding: 12px 14px;
+      background: rgba(11, 16, 36, 0.94);
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      color: #E2E8F0;
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+      text-align: left;
+    }
+
+    .folder-secret-card.card-left {
+      top: 2px;
+      transform: translateX(-82%) rotate(-12deg);
+    }
+
+    .folder-secret-card.card-right {
+      top: 6px;
+      transform: translateX(-18%) rotate(11deg);
+    }
+
+    .folder-emblem-card {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      width: 142px;
+      height: 142px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #EFF6FF 100%);
+      box-shadow:
+        0 20px 42px -10px rgba(15, 23, 42, 0.38),
+        0 0 42px rgba(56, 189, 248, 0.58),
+        inset 0 2px 2px #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(-50%) rotate(-4deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+
+    .glass-folder-stage:hover .folder-secret-card.card-left {
+      transform: translateX(-92%) translateY(-16px) rotate(-16deg);
+    }
+
+    .glass-folder-stage:hover .folder-secret-card.card-right {
+      transform: translateX(-8%) translateY(-14px) rotate(15deg);
+    }
+
+    .glass-folder-stage:hover .folder-emblem-card {
+      transform: translateX(-50%) translateY(-22px) rotate(0deg) scale(1.04);
+    }
+
+    .folder-front {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 162px;
+      border-radius: 28px;
+      background: var(--folder-front);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.68);
+      box-shadow: var(--folder-shadow), inset 0 18px 34px -12px rgba(255, 255, 255, 0.28);
+      z-index: 4;
+      overflow: hidden;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: bottom center;
+    }
+
+    .glass-folder-stage:hover .folder-front {
+      transform: rotateX(-9deg);
+    }
+
+    .folder-front::before {
+      content: "";
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 190px;
+      height: 92px;
+      background: radial-gradient(circle, rgba(224, 242, 254, 0.62) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       6. REVEALS, FLOATS, ARC & FOOTER
+       ========================================================================== */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float-1 { animation: floatSlow 4.8s ease-in-out infinite; }
+    .animate-float-2 { animation: floatSlow 5.6s ease-in-out 0.8s infinite; }
+    .animate-float-3 { animation: floatSlow 6.2s ease-in-out 1.4s infinite; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .arc-icon {
+      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+      opacity: 0;
+      transform: translateY(34px) scale(0.84);
+    }
+    .arc-container.visible .arc-icon {
+      opacity: 1;
+      transform: var(--arc-transform);
+    }
+    .arc-container.visible .arc-icon:hover {
+      transform: var(--arc-hover-transform);
+      z-index: 20;
+    }
+
+    .footer-atmosphere {
+      background: linear-gradient(180deg, #2563EB 0%, #2563EB 3%, #1D4ED8 54%, #1E3A8A 100%);
+      color: #FFFFFF;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-sky-200">
+
+  <!-- ========================================================================
+       EXECUTIVE HEADER
+       ======================================================================== -->
+  <header id="siteHeader" class="site-header over-hero">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+      <!-- Left: Exact 5-Piece TriCore Geometric Logo + Wordmark -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-8 h-8 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+          <svg viewBox="0 0 100 100" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TriCore ERP Logo">
+            <polygon points="50,38 61,44.5 61,57.5 50,64 39,57.5 39,44.5" fill="#38BDF8" />
+            <path d="M46 12 L38 12 L11 72 L15 76 L34 62 L34 41 L46 34 Z" fill="#3B82F6" />
+            <path d="M54 12 L62 12 L89 72 L85 76 L66 62 L66 41 L54 34 Z" fill="#3B82F6" />
+            <path d="M46 70 L36 65 L17 79 L21 84 L46 84 Z" fill="#2541B2" />
+            <path d="M54 70 L64 65 L83 79 L79 84 L54 84 Z" fill="#2541B2" />
+          </svg>
+        </span>
+        <span class="font-display font-bold text-lg tracking-tight">TriCore</span>
+        <span id="headerErpBadge" class="font-mono text-[10px] font-semibold tracking-widest uppercase px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-sky-300">ERP</span>
+      </a>
+
+      <!-- Center Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium">
+        <!-- Modules Mega-Dropdown (8 Bounded Contexts) -->
+        <div class="relative nav-item-group">
+          <button type="button" class="flex items-center gap-1.5 py-2 opacity-90 hover:opacity-100 transition-opacity cursor-pointer">
+            <span>Modules</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="opacity-70"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="mega-dropdown w-[580px] p-4 grid grid-cols-2 gap-1.5">
+            <a href="#modules" data-select-module="iam" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-slate-500/15 text-sky-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <div><div class="font-semibold text-xs">IAM & RBAC</div><p class="text-[11px] text-[var(--text-secondary)]">Argon2id auth, TOTP MFA & entity scopes.</p></div>
+            </a>
+            <a href="#modules" data-select-module="workforce" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span>
+              <div><div class="font-semibold text-xs">Workforce & Geofencing</div><p class="text-[11px] text-[var(--text-secondary)]">Haversine clock-ins, KPIs & Ideas Hub.</p></div>
+            </a>
+            <a href="#modules" data-select-module="crm" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="10" rx="1.5"/><path d="M9 9h6"/></svg></span>
+              <div><div class="font-semibold text-xs">CRM Pipeline</div><p class="text-[11px] text-[var(--text-secondary)]">Customer 360° & 1-click project conversion.</p></div>
+            </a>
+            <a href="#modules" data-select-module="projects" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              <div><div class="font-semibold text-xs">Projects & SLAs</div><p class="text-[11px] text-[var(--text-secondary)]">Milestone billing & 14d stall guards.</p></div>
+            </a>
+            <a href="#modules" data-select-module="vault" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <div><div class="font-semibold text-xs">Client Vault</div><p class="text-[11px] text-[var(--text-secondary)]">AES-256-GCM secrets & JIT reveals.</p></div>
+            </a>
+            <a href="#modules" data-select-module="finance" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+              <div><div class="font-semibold text-xs">Finance Ledger</div><p class="text-[11px] text-[var(--text-secondary)]">BIGINT minor-unit invoices & payroll.</p></div>
+            </a>
+            <a href="#modules" data-select-module="mail" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg></span>
+              <div><div class="font-semibold text-xs">Mail Hub</div><p class="text-[11px] text-[var(--text-secondary)]">SPF/DKIM/DMARC telemetry & SMTP relay.</p></div>
+            </a>
+            <a href="#modules" data-select-module="audit" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <div><div class="font-semibold text-xs">Audit Sink & Org</div><p class="text-[11px] text-[var(--text-secondary)]">Append-only logs & multi-branch entities.</p></div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Architecture Mega-Dropdown -->
+        <div class="relative nav-item-group">
+          <button type="button" onclick="openArchModal()" class="flex items-center gap-1.5 py-2 opacity-90 hover:opacity-100 transition-opacity cursor-pointer">
+            <span>Architecture</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="opacity-70"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="mega-dropdown w-[340px] p-3 space-y-1">
+            <button type="button" onclick="openArchModal()" class="w-full text-left p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors cursor-pointer">
+              <div class="font-semibold text-xs">PostgreSQL 17 Force RLS</div>
+              <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Strict tenant isolation across 10 schemas.</p>
+            </button>
+            <button type="button" onclick="openArchModal()" class="w-full text-left p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors cursor-pointer">
+              <div class="font-semibold text-xs">3-Tier AES-256-GCM Envelope Vault</div>
+              <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">KEK/DEK key wrapping with JIT reveal.</p>
+            </button>
+            <button type="button" onclick="openArchModal()" class="w-full text-left p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors cursor-pointer">
+              <div class="font-semibold text-xs">Go 1.24 + CQRS-Lite</div>
+              <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">chi/v5, sqlc & transactional outbox.</p>
+            </button>
+            <button type="button" onclick="openArchModal()" class="w-full text-left p-2.5 rounded-xl hover:bg-blue-500/10 transition-colors cursor-pointer">
+              <div class="font-semibold text-xs">Append-Only Audit Sink</div>
+              <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Immutable compliance & access telemetry.</p>
+            </button>
+          </div>
+        </div>
+
+        <a href="#vault-section" class="opacity-90 hover:opacity-100 transition-opacity">Security</a>
+        <a href="#cta-footer" class="opacity-90 hover:opacity-100 transition-opacity">Pricing</a>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Dark / Light Mode Toggle -->
+        <button id="themeToggle" type="button" aria-label="Toggle Dark or Light Mode" class="w-9 h-9 rounded-xl flex items-center justify-center bg-none hover:bg-white/20 transition-all cursor-pointer">
+          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="iconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="hidden">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button id="headerSignInBtn" type="button" onclick="openDemoModal('signin')" class="hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 transition-all cursor-pointer">
+          Sign In
+        </button>
+        <button type="button" onclick="openDemoModal('access')" class="btn-primary px-4 sm:px-5 py-2 text-sm">
+          Request Access
+        </button>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Open Navigation Menu" class="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center border border-white/15 bg-white/10">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-Down Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden mt-3 mx-4 rounded-2xl p-4 bg-[var(--bg-card-solid)] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-2xl">
+      <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+        <a href="#pipeline" class="p-2.5 rounded-xl hover:bg-blue-500/10">Core Pipeline</a>
+        <a href="#modules" class="p-2.5 rounded-xl hover:bg-blue-500/10">Modules</a>
+        <button type="button" onclick="openArchModal()" class="text-left p-2.5 rounded-xl hover:bg-blue-500/10">Architecture</button>
+        <a href="#vault-section" class="p-2.5 rounded-xl hover:bg-blue-500/10">Client Vault</a>
+      </div>
+      <div class="mt-3 pt-3 border-t border-[var(--border-hairline)] flex gap-2">
+        <button type="button" onclick="openDemoModal('signin')" class="flex-1 py-2.5 text-sm font-medium rounded-xl border border-[var(--border-strong)]">Sign In</button>
+        <button type="button" onclick="openDemoModal('access')" class="btn-primary flex-1 py-2.5 text-sm">Request Access</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION (EXPANDED OBSIDIAN-TO-ROYAL-BLUE + EXACT 3D PARTICLE LOGO)
+       ======================================================================== -->
+  <section id="top" class="hero-atmosphere pt-28 sm:pt-36 pb-10 relative overflow-hidden">
+    <div class="absolute inset-0 hero-grid-overlay pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 text-center relative z-20">
+      <!-- Eyebrow Pill -->
+      
+
+      <!-- Bold Centered Headline -->
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-[64px] leading-[1.06] tracking-tight text-white max-w-4xl mx-auto">
+        Run your entire tech company from <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-200 to-white">one isolated core.</span>
+      </h1>
+
+      <!-- Concise 2-Line Subheadline -->
+      <p class="mt-6 text-base sm:text-lg text-slate-300/95 max-w-2xl mx-auto leading-relaxed">
+        Unify CRM, project pipelines, geofenced attendance, AES-256-GCM client vaults, and finance—backed by PostgreSQL Row-Level Security.
+      </p>
+
+      <!-- Centered CTA Pair -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+        <button type="button" onclick="openDemoModal('demo')" class="btn-primary px-7 py-3.5 text-sm sm:text-base">
+          <span>Book a Live Demo</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L9 4.5M12.5 8L9 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" onclick="openArchModal()" class="btn-hero-glass px-6 py-3.5 text-sm sm:text-base">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+          <span>View Architecture</span>
+        </button>
+      </div>
+
+      <!-- LARGE CENTERED 3D VOLUMETRIC PARTICLE LOGO STAGE (EXACT THREE.JS r128 ENGINE) -->
+      <div class="mt-8 sm:mt-10 relative mx-auto max-w-[760px] h-[360px] sm:h-[460px] flex items-center justify-center">
+        <div class="absolute inset-0 logo-ambient-glow pointer-events-none"></div>
+        <div id="particle-canvas-container" class="relative w-full h-full cursor-crosshair select-none touch-none"></div>
+
+        <!-- Minimal Floating Control Pill (Bottom-Right) -->
+        <!-- <div class="absolute bottom-2 right-2 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 p-1.5 rounded-full bg-surface/80 backdrop-blur-md border border-white/[0.12] shadow-xl">
+          <span class="hidden sm:inline-block pl-2.5 pr-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">Repulsion</span>
+          <button type="button" id="btn-repulse-subtle" onclick="setRepulsionMode('subtle')" class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors text-slate-300 hover:text-white cursor-pointer">
+            Subtle
+          </button>
+          <button type="button" id="btn-repulse-strong" onclick="setRepulsionMode('strong')" class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors bg-blue-500/30 text-sky-200 border border-sky-400/40 cursor-pointer">
+            Strong
+          </button>
+          <div class="w-px h-4 bg-white/[0.14] mx-0.5"></div>
+          <button type="button" onclick="triggerPulseScatter()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-medium text-white bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.12] transition-colors cursor-pointer">
+            <svg class="w-3 h-3 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Pulse Scatter</span>
+          </button>
+        </div> -->
+      </div>
+
+      <!-- Technical Trust Strip -->
+      <div class="mt-6 pt-6 border-t border-white/[0.1] max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono text-blue-100/90">
+        <div class="flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-300"></span>
+          <span>PostgreSQL RLS Isolation</span>
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-300"></span>
+          <span>3-Tier AES-256-GCM Vault</span>
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-300"></span>
+          <span>Modular Feature Flags</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       DOCUMENT-ANCHORED WEBGL FLUID BEAM STAGE (OVERLAPS HERO & FOOTER BY 190PX)
+       ======================================================================== -->
+  <div id="beamDocumentStage" class="relative">
+    <canvas id="fluidBeamCanvas" class="fluid-beam-canvas" aria-hidden="true"></canvas>
+
+
+    <!-- ======================================================================
+         TOP FLUID FUNNEL SPACER (RENDERED SEAMLESSLY BY WEBGL SDF SHADER)
+         ====================================================================== -->
+    <div id="beamFunnelSpacer" class="relative w-full h-[165px] sm:h-[225px] pointer-events-none select-none"></div>
+
+    <!-- ======================================================================
+         CONTINUOUS MIDDLE BODY WITH OBSTACLE-REACTIVE FLUID PLASMA STREAM
+         ====================================================================== -->
+    <div id="conduitContainer" class="relative">
+
+    <!-- ======================================================================
+         SECTION 5: CHAOS-TO-ORDER CORE PIPELINE (DEPTH-SHADED DOCUMENT FUNNEL)
+         ====================================================================== -->
+    <section id="pipeline" class="relative pt-20 pb-24 sm:pt-28 sm:pb-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div data-beam-obstacle="text" class="relative z-20 text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-500">
+            The Operational Core
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight mt-3">
+            Turn scattered agency chaos into structured tenant data.
+          </h2>
+          <p class="mt-4 text-sm sm:text-base text-[var(--text-secondary)]">
+            Every fragmented check-in, lead, and server secret converges through TriCore into isolated department databases.
+          </p>
+        </div>
+
+        <!-- Full-Width Interactive HTML5 Canvas Pipeline Stage -->
+        <div id="pipelineStage" class="relative z-20 w-full h-[410px] sm:h-[440px] rounded-3xl overflow-hidden reveal">
+          <canvas id="pipelineCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Centered TriCore 5-Piece Core Emblem Lens -->
+          <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+            <div id="coreLens" class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl bg-[#071029]/95 border border-sky-400/60 flex items-center justify-center shadow-[0_0_40px_rgba(56,189,248,0.65)]">
+              <svg viewBox="0 0 100 100" class="w-10 h-10 sm:w-11 sm:h-11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,38 61,44.5 61,57.5 50,64 39,57.5 39,44.5" fill="#38BDF8" />
+                <path d="M46 12 L38 12 L11 72 L15 76 L34 62 L34 41 L46 34 Z" fill="#3B82F6" />
+                <path d="M54 12 L62 12 L89 72 L85 76 L66 62 L66 41 L54 34 Z" fill="#3B82F6" />
+                <path d="M46 70 L36 65 L17 79 L21 84 L46 84 Z" fill="#2541B2" />
+                <path d="M54 70 L64 65 L83 79 L79 84 L54 84 Z" fill="#2541B2" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Side Context Labels -->
+          <div class="pointer-events-none absolute bottom-3 left-4 sm:left-6 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            Fragmented Ops
+          </div>
+          <div class="pointer-events-none absolute bottom-3 right-4 sm:right-6 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-500">
+            Verified Tenant Databases
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6: INTERACTIVE MODULE SUITE DOCK & LIVE WORKSPACE PREVIEW
+         ====================================================================== -->
+    <section id="modules" class="relative py-24 sm:py-32">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div data-beam-obstacle="text" class="relative z-20 text-center max-w-xl mx-auto mb-12 reveal">
+          <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight">TriCore Modules</h2>
+          <p class="mt-3.5 text-base text-[var(--text-secondary)]">
+            Eight tenant-isolated bounded contexts engineered into one cohesive workspace.
+          </p>
+        </div>
+
+        <!-- 8-Icon Interactive App Dock -->
+        <div class="relative z-20 flex justify-center mb-10 reveal">
+          <div id="moduleDock" class="inline-flex flex-wrap justify-center items-center gap-3 sm:gap-3.5 px-5 py-3.5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-hairline)] backdrop-blur-xl" style="box-shadow: var(--shadow-dock);"></div>
+        </div>
+
+        <!-- Split Interactive Preview Card -->
+        <div id="moduleWorkspaceCard" data-beam-obstacle="card" data-beam-radius="30" class="surface-card rounded-[30px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center reveal">
+          <div id="moduleDetailLeft" class="lg:col-span-5 space-y-5"></div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--mockup-bg)] overflow-hidden shadow-inner">
+              <div class="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400/70"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                </div>
+                <div id="mockupPath" class="font-mono text-[11px] text-[var(--text-muted)]">tenant.tricore.io / workforce</div>
+                <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">RLS ACTIVE</span>
+              </div>
+              <div id="moduleDetailRight" class="p-5 min-h-[290px] transition-opacity duration-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7: TWO-COLUMN BENTO SHOWCASE & 3x2 PERKS GRID
+         ====================================================================== -->
+    <section id="bento-features" class="relative py-20 sm:py-28">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-24">
+        <div>
+          <!-- 2-Column Bento Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+          <!-- Left: Multi-Tenant PostgreSQL RLS -->
+          <div class="bento-card p-8 sm:p-10 flex flex-col justify-between overflow-hidden reveal">
+            <div>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl tracking-tight">Multi-Tenant PostgreSQL RLS</h3>
+              <p class="mt-3 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-md">
+                Every query is enforced at the database kernel level across isolated tenant containers with zero cross-company bleed.
+              </p>
+              <button type="button" onclick="openArchModal()" class="inline-flex items-center gap-1 mt-5 text-sm font-semibold text-blue-500 hover:text-sky-400 transition-colors cursor-pointer">
+                <span>Inspect RLS Schema</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="mt-10 relative h-52 flex items-end justify-center">
+              <div class="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
+                <div class="px-3.5 py-2 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white font-mono text-[11px] font-semibold shadow-lg animate-float-1">tenant_alpha</div>
+                <div class="px-3.5 py-2 -mt-6 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white font-mono text-[11px] font-semibold shadow-xl animate-float-2">tenant_core</div>
+                <div class="px-3.5 py-2 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white font-mono text-[11px] font-semibold shadow-lg animate-float-3">tenant_labs</div>
+              </div>
+              <svg viewBox="0 0 320 145" class="w-72 h-auto">
+                <polygon points="40,52 160,20 280,52 160,84" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.45)" stroke-width="1.2"/>
+                <polygon points="40,52 160,84 160,138 40,106" fill="rgba(59,130,246,0.15)" stroke="rgba(96,165,250,0.35)" stroke-width="1.2"/>
+                <polygon points="280,52 160,84 160,138 280,106" fill="rgba(37,99,235,0.24)" stroke="rgba(96,165,250,0.35)" stroke-width="1.2"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right: Real-Time Operational Telemetry -->
+          <div class="bento-card p-8 sm:p-10 flex flex-col justify-between overflow-hidden reveal">
+            <div>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl tracking-tight">Real-Time Operational Telemetry</h3>
+              <p class="mt-3 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-md">
+                Track live SLA compliance, query latency, and automated project stall guards from one real-time core.
+              </p>
+              <a href="#pipeline" class="inline-flex items-center gap-1 mt-5 text-sm font-semibold text-blue-500 hover:text-sky-400 transition-colors">
+                <span>View Core Pipeline</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <div class="mt-10 relative h-52 flex items-center justify-center">
+              <div class="absolute w-48 h-48 rounded-full border border-sky-400/15"></div>
+              <div class="absolute w-32 h-32 rounded-full border border-blue-500/25"></div>
+              <div class="relative z-10 w-16 h-16 rounded-2xl bg-[#071029] border border-sky-400/50 flex items-center justify-center shadow-[0_0_32px_rgba(56,189,248,0.45)]">
+                <svg viewBox="0 0 100 100" class="w-9 h-9" fill="none"><polygon points="50,38 61,44.5 61,57.5 50,64 39,57.5 39,44.5" fill="#38BDF8"/><path d="M46 12 L38 12 L11 72 L15 76 L34 62 L34 41 L46 34 Z" fill="#3B82F6"/><path d="M54 12 L62 12 L89 72 L85 76 L66 62 L66 41 L54 34 Z" fill="#3B82F6"/><path d="M46 70 L36 65 L17 79 L21 84 L46 84 Z" fill="#2541B2"/><path d="M54 70 L64 65 L83 79 L79 84 L54 84 Z" fill="#2541B2"/></svg>
+              </div>
+              <div class="absolute top-2 left-2 sm:left-4 px-3 py-1.5 rounded-full bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-lg font-mono text-[11px] font-semibold flex items-center gap-1.5 animate-float-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>99.98% SLA</div>
+              <div class="absolute top-4 right-1 sm:right-3 px-3 py-1.5 rounded-full bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-lg font-mono text-[11px] font-semibold flex items-center gap-1.5 animate-float-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span>0 Cross-Tenant Leaks</div>
+              <div class="absolute bottom-4 left-3 sm:left-6 px-3 py-1.5 rounded-full bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-lg font-mono text-[11px] font-semibold flex items-center gap-1.5 animate-float-3"><span class="w-2 h-2 rounded-full bg-blue-400"></span>42ms Avg Query</div>
+              <div class="absolute bottom-2 right-3 sm:right-6 px-3 py-1.5 rounded-full bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-lg font-mono text-[11px] font-semibold flex items-center gap-1.5 animate-float-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>14d Stall Guard</div>
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3x2 Perks Grid -->
+        <div id="perks">
+          <div class="max-w-xl mb-12 reveal">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono text-[11px] mb-4">
+              <span class="text-sky-500 font-semibold">TRICORE 2.0</span>
+              <span class="text-[var(--text-secondary)]">Built for engineering scale</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight">Built for high-velocity tech teams</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bento-card p-7 reveal">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-400 flex items-center justify-center mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3 class="font-display font-bold text-base">Zero-Trust Isolation</h3>
+              <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">Force Row-Level Security isolates every tenant row directly in PostgreSQL 17.</p>
+            </div>
+            <div class="bento-card p-7 reveal">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-400 flex items-center justify-center mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+              </div>
+              <h3 class="font-display font-bold text-base">Geofenced Attendance</h3>
+              <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">Configurable Haversine office radius checks with hybrid exception approvals.</p>
+            </div>
+            <div class="bento-card p-7 reveal">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-400 flex items-center justify-center mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <h3 class="font-display font-bold text-base">JIT Secret Reveals</h3>
+              <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">Time-bound credential decryption with automatic offboarding rotation tasks.</p>
+            </div>
+            <div class="bento-card p-7 reveal">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-400 flex items-center justify-center mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              </div>
+              <h3 class="font-display font-bold text-base">Exact Minor-Unit Finance</h3>
+              <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">BIGINT minor-unit accounting prevents floating-point drift on invoices and payroll.</p>
+            </div>
+            <div class="bento-card p-7 reveal">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-400 flex items-center justify-center mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <h3 class="font-display font-bold text-base">14d Stall Detection</h3>
+              <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">Automated abandonment alerts flag stalled client projects before SLAs slip.</p>
+            </div>
+            <div class="bento-card p-7 reveal">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-sky-400 flex items-center justify-center mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+              </div>
+              <h3 class="font-display font-bold text-base">Modular Feature Flags</h3>
+              <p class="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">Enable only the bounded contexts each subsidiary or agency pod requires.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 8: FROSTED GLASSMORPHIC 3D VAULT FOLDER (STANDALONE — NO TOP INFLOW)
+         ====================================================================== -->
+    <section id="vault-section" class="relative py-28 sm:py-36">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 text-center">
+        <div data-beam-obstacle="text" class="relative z-20 reveal">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-hairline)] font-mono text-xs font-semibold text-sky-500 mb-6">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>3-Tier AES-256-GCM</span>
+          </div>
+
+          <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight">
+            Every client secret, sealed in one zero-trust vault.
+          </h2>
+
+          <p class="mt-4 text-base sm:text-lg text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+            Envelope-encrypted SSH keys, cPanel logins, and DNS tokens with just-in-time reveal windows.
+          </p>
+
+          <div class="mt-8">
+            <button type="button" onclick="openArchModal()" class="btn-primary px-6 py-3 text-sm">
+              <span>Explore Vault Spec</span>
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L9 4.5M12.5 8L9 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Standalone Frosted Glassmorphic 3D Folder -->
+        <div class="mt-16 sm:mt-20 relative z-20 reveal">
+          <div class="glass-folder-stage" title="Hover to inspect encrypted vault">
+            <div class="folder-tab"></div>
+            <div class="folder-back"></div>
+
+            <!-- Fanned Encrypted Secret Cards Peeking Out -->
+            <div class="folder-secret-card card-left">
+              <div class="font-mono text-[10px] text-sky-400">SSH_PROD_KEY</div>
+              <div class="font-mono text-[10px] text-slate-400 mt-1">ed25519 ••••••9xK2</div>
+            </div>
+            <div class="folder-secret-card card-right">
+              <div class="font-mono text-[10px] text-emerald-400">DNS_CF_TOKEN</div>
+              <div class="font-mono text-[10px] text-slate-400 mt-1">cf_live_•••••7M4Q</div>
+            </div>
+
+            <!-- Center Elevated TriCore Vault Emblem Card -->
+            <div class="folder-emblem-card">
+              <svg viewBox="0 0 100 100" class="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,38 61,44.5 61,57.5 50,64 39,57.5 39,44.5" fill="#38BDF8" />
+                <path d="M46 12 L38 12 L11 72 L15 76 L34 62 L34 41 L46 34 Z" fill="#3B82F6" />
+                <path d="M54 12 L62 12 L89 72 L85 76 L66 62 L66 41 L54 34 Z" fill="#3B82F6" />
+                <path d="M46 70 L36 65 L17 79 L21 84 L46 84 Z" fill="#2541B2" />
+                <path d="M54 70 L64 65 L83 79 L79 84 L54 84 Z" fill="#2541B2" />
+              </svg>
+            </div>
+
+            <!-- Frosted Translucent Glass Front Flap -->
+            <div class="folder-front flex items-end justify-between px-6 pb-5">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-white/90">CPANEL_ROOT // VAULT</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_12px_#6EE7B7]"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 9: FANNED 8-ICON ARC + PRE-FOOTER STATEMENT
+         ====================================================================== -->
+    <section class="relative pt-14 pb-28 sm:pt-20 sm:pb-36">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8 text-center">
+        <!-- Fanned 8-Icon Arc -->
+        <div class="arc-container relative z-20 inline-flex items-center justify-center px-3 py-2 mb-12 reveal">
+          <div class="arc-icon w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-400 to-rose-600 text-white flex items-center justify-center shadow-xl" style="--arc-transform: translateY(28px) rotate(-21deg); --arc-hover-transform: translateY(14px) rotate(-17deg) scale(1.12);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          <div class="arc-icon w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-violet-400 to-purple-600 text-white flex items-center justify-center shadow-xl -ml-1.5" style="--arc-transform: translateY(15px) rotate(-15deg); --arc-hover-transform: translateY(2px) rotate(-11deg) scale(1.12);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+          <div class="arc-icon w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-white flex items-center justify-center shadow-xl -ml-1.5" style="--arc-transform: translateY(6px) rotate(-9deg); --arc-hover-transform: translateY(-6px) rotate(-5deg) scale(1.12);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div class="arc-icon w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center shadow-2xl -ml-1.5 z-10" style="--arc-transform: translateY(0px) rotate(-3deg); --arc-hover-transform: translateY(-12px) rotate(-1deg) scale(1.14);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg></div>
+          <div class="arc-icon w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shadow-2xl -ml-1.5 z-10" style="--arc-transform: translateY(0px) rotate(3deg); --arc-hover-transform: translateY(-12px) rotate(1deg) scale(1.14);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="10" rx="1.5"/></svg></div>
+          <div class="arc-icon w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-xl -ml-1.5" style="--arc-transform: translateY(6px) rotate(9deg); --arc-hover-transform: translateY(-6px) rotate(5deg) scale(1.12);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div class="arc-icon w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-sky-600 text-white flex items-center justify-center shadow-xl -ml-1.5" style="--arc-transform: translateY(15px) rotate(15deg); --arc-hover-transform: translateY(2px) rotate(11deg) scale(1.12);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg></div>
+          <div class="arc-icon w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 text-white flex items-center justify-center shadow-xl -ml-1.5" style="--arc-transform: translateY(28px) rotate(21deg); --arc-hover-transform: translateY(14px) rotate(17deg) scale(1.12);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        </div>
+
+        <div data-beam-obstacle="text" class="relative z-20 max-w-2xl mx-auto">
+          <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight reveal">
+            Scale your tech operations on one isolated core.
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-[var(--text-secondary)] max-w-xl mx-auto reveal">
+            Replace fragmented spreadsheets, password managers, and legacy trackers with one multi-tenant platform.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BOTTOM FLUID FLARE SPACER (RENDERED SEAMLESSLY BY WEBGL SDF SHADER)
+         ====================================================================== -->
+    <div id="beamFlareSpacer" class="relative w-full h-[165px] sm:h-[235px] pointer-events-none select-none"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ROYAL-BLUE CTA & 5-COLUMN EXECUTIVE FOOTER
+       ======================================================================== -->
+  <footer id="cta-footer" class="footer-atmosphere relative pt-10 pb-16">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 relative z-20">
+      <!-- CTA Expanse -->
+      <div class="text-center pb-24 border-b border-white/15 reveal">
+        <!-- Large Glowing Translucent 5-Piece TriCore Watermark Emblem -->
+        <div class="w-28 h-28 mx-auto mb-8 rounded-3xl bg-white/10 border border-white/25 backdrop-blur-md flex items-center justify-center shadow-[0_0_70px_rgba(125,211,252,0.45)]">
+          <svg viewBox="0 0 100 100" class="w-16 h-16 opacity-95" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,38 61,44.5 61,57.5 50,64 39,57.5 39,44.5" fill="#E0F2FE" />
+            <path d="M46 12 L38 12 L11 72 L15 76 L34 62 L34 41 L46 34 Z" fill="#FFFFFF" fill-opacity="0.9" />
+            <path d="M54 12 L62 12 L89 72 L85 76 L66 62 L66 41 L54 34 Z" fill="#FFFFFF" fill-opacity="0.9" />
+            <path d="M46 70 L36 65 L17 79 L21 84 L46 84 Z" fill="#BAE6FD" fill-opacity="0.85" />
+            <path d="M54 70 L64 65 L83 79 L79 84 L54 84 Z" fill="#BAE6FD" fill-opacity="0.85" />
+          </svg>
+        </div>
+
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-white">
+          Ready to unify your core?
+        </h2>
+        <p class="mt-4 text-base sm:text-lg text-blue-100/90 max-w-lg mx-auto">
+          Provision your isolated PostgreSQL RLS workspace in under 24 hours.
+        </p>
+
+        <div class="mt-8">
+          <button type="button" onclick="openDemoModal('access')" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white text-blue-700 font-semibold text-sm sm:text-base shadow-[0_14px_34px_rgba(0,0,0,0.22)] hover:bg-blue-50 hover:-translate-y-0.5 transition-all cursor-pointer">
+            <span>Request Tenant Access</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5-Column Executive Footer -->
+      <div class="pt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-10 text-sm">
+        <div class="col-span-2 sm:col-span-3 lg:col-span-1 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <svg viewBox="0 0 100 100" class="w-7 h-7" fill="none"><polygon points="50,38 61,44.5 61,57.5 50,64 39,57.5 39,44.5" fill="#E0F2FE"/><path d="M46 12 L38 12 L11 72 L15 76 L34 62 L34 41 L46 34 Z" fill="#FFFFFF"/><path d="M54 12 L62 12 L89 72 L85 76 L66 62 L66 41 L54 34 Z" fill="#FFFFFF"/><path d="M46 70 L36 65 L17 79 L21 84 L46 84 Z" fill="#BAE6FD"/><path d="M54 70 L64 65 L83 79 L79 84 L54 84 Z" fill="#BAE6FD"/></svg>
+            <span class="font-display font-bold text-lg">TriCore ERP</span>
+          </div>
+          <p class="text-blue-100/80 text-xs leading-relaxed">
+            Multi-tenant internal operations ERP for high-output software & engineering companies.
+          </p>
+          <p class="text-blue-200/70 text-xs">TriCore Systems Inc. • Isolated Cloud Infrastructure</p>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-white mb-4">Modules</h4>
+          <ul class="space-y-2.5 text-blue-100/80 text-xs sm:text-sm">
+            <li><a href="#modules" data-select-module="workforce" class="hover:text-white">Workforce & Geofencing</a></li>
+            <li><a href="#modules" data-select-module="crm" class="hover:text-white">CRM Pipeline</a></li>
+            <li><a href="#modules" data-select-module="projects" class="hover:text-white">Projects & SLAs</a></li>
+            <li><a href="#modules" data-select-module="vault" class="hover:text-white">Client Vault</a></li>
+            <li><a href="#modules" data-select-module="finance" class="hover:text-white">Finance Ledger</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-white mb-4">Architecture</h4>
+          <ul class="space-y-2.5 text-blue-100/80 text-xs sm:text-sm">
+            <li><button type="button" onclick="openArchModal()" class="hover:text-white cursor-pointer">PostgreSQL 17 Force RLS</button></li>
+            <li><button type="button" onclick="openArchModal()" class="hover:text-white cursor-pointer">AES-256-GCM Envelope</button></li>
+            <li><button type="button" onclick="openArchModal()" class="hover:text-white cursor-pointer">Go 1.24 + CQRS-Lite</button></li>
+            <li><button type="button" onclick="openArchModal()" class="hover:text-white cursor-pointer">Append-Only Audit Sink</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-white mb-4">Company</h4>
+          <ul class="space-y-2.5 text-blue-100/80 text-xs sm:text-sm">
+            <li><a href="#vault-section" class="hover:text-white">Security</a></li>
+            <li><a href="#cta-footer" class="hover:text-white">Pricing</a></li>
+            <li><a href="#perks" class="hover:text-white">Changelog</a></li>
+            <li><button type="button" onclick="openDemoModal('demo')" class="hover:text-white cursor-pointer">Contact</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-white mb-4">Resources</h4>
+          <ul class="space-y-2.5 text-blue-100/80 text-xs sm:text-sm">
+            <li><button type="button" onclick="openArchModal()" class="hover:text-white cursor-pointer">System Blueprint</button></li>
+            <li><a href="#pipeline" class="hover:text-white">Core Pipeline</a></li>
+            <li><a href="#bento-features" class="hover:text-white">SLA Telemetry</a></li>
+            <li><a href="#modules" class="hover:text-white">API & Webhooks</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-14 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-200/75">
+        <span>© 2026 TriCore Systems Inc. All rights reserved.</span>
+        <div class="flex items-center gap-6 font-mono text-[11px]">
+          <span>PostgreSQL 17 RLS</span>
+          <span>AES-256-GCM</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL 1: REQUEST ACCESS / LIVE DEMO
+       ======================================================================== -->
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-md rounded-2xl bg-[var(--bg-card-solid)] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--border-hairline)]">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-sky-400">Tenant Provisioning</span>
+          <h2 id="demo-modal-title" class="font-display font-bold text-lg mt-0.5">Book a Live Demo</h2>
+        </div>
+        <button type="button" onclick="closeDemoModal()" class="p-1.5 rounded-lg text-[var(--text-secondary)] hover:bg-blue-500/10 cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="demo-form" onsubmit="handleDemoSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label for="work-email" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Work Email</label>
+          <input id="work-email" type="email" required placeholder="cto@novadev.io" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label for="company-name" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Company / Agency Name</label>
+          <input id="company-name" type="text" required placeholder="NovaDev Technologies" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <button type="submit" class="btn-primary w-full py-3 text-sm mt-1">
+          Request Tenant Provisioning
+        </button>
+      </form>
+
+      <div id="demo-success" class="hidden p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-lg">Request Received</h3>
+          <p class="text-sm text-[var(--text-secondary)] mt-1">
+            We've queued your pilot workspace for <span id="success-company" class="font-semibold text-[var(--text-primary)]"></span>.
+          </p>
+        </div>
+        <button type="button" onclick="closeDemoModal()" class="btn-primary px-5 py-2.5 text-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: ARCHITECTURE BLUEPRINT SLIDE-OVER DRAWER
+       ======================================================================== -->
+  <div id="arch-modal" class="fixed inset-0 z-50 hidden justify-end bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-2xl h-full bg-[#0B1024] text-slate-100 border-l border-white/[0.1] shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-white/[0.08]">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-sky-400">System Architecture Blueprint</span>
+          <h2 class="font-display font-bold text-xl text-white mt-0.5">TriCore Modular Monolith</h2>
+        </div>
+        <button type="button" onclick="closeArchModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer" aria-label="Close drawer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-obsidian border border-white/[0.08]">
+            <div class="font-mono text-[10px] text-slate-500 uppercase">Runtime</div>
+            <div class="font-semibold text-sm text-white mt-1">Go 1.24+</div>
+            <div class="text-[11px] text-slate-400">chi/v5 + sqlc</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-obsidian border border-white/[0.08]">
+            <div class="font-mono text-[10px] text-slate-500 uppercase">Database</div>
+            <div class="font-semibold text-sm text-white mt-1">PostgreSQL 17</div>
+            <div class="text-[11px] text-slate-400">Force RLS + 10 Schemas</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-obsidian border border-white/[0.08]">
+            <div class="font-mono text-[10px] text-slate-500 uppercase">Encryption</div>
+            <div class="font-semibold text-sm text-white mt-1">AES-256-GCM</div>
+            <div class="text-[11px] text-slate-400">3-Tier Envelope KEK/DEK</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-obsidian border border-white/[0.08]">
+            <div class="font-mono text-[10px] text-slate-500 uppercase">Pattern</div>
+            <div class="font-semibold text-sm text-white mt-1">CQRS-Lite</div>
+            <div class="text-[11px] text-slate-400">Transactional Outbox</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-wider text-slate-400 mb-3">8 Tenant-Isolated Bounded Contexts</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">01 / IAM</div><p class="text-slate-300">Argon2id auth, TOTP MFA, RBAC matrix, entity scopes, and automated offboarding.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">02 / Organization</div><p class="text-slate-300">Multi-branch, subsidiary, and product entities with Haversine office geofences.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">03 / Workforce</div><p class="text-slate-300">Geofenced clock-in/out, exception approvals, composite SLA/KPI scoring, and Ideas Hub.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">04 / CRM</div><p class="text-slate-300">Customer 360°, lead capture, follow-up radar, and 1-click proposal-to-project conversion.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">05 / Projects</div><p class="text-slate-300">Strict stage transitions, milestone billing, and 14d/30d abandonment detection.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">06 / Client Vault</div><p class="text-slate-300">Encrypted cPanel/SSH/DNS secrets, JIT time-bound reveals, and offboarding rotations.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">07 / Finance</div><p class="text-slate-300">Exact BIGINT minor-unit ledger, immutable paid invoices, and attendance-linked payroll.</p></div>
+            <div class="p-4 rounded-xl bg-obsidian/70 border border-white/[0.07]"><div class="font-mono font-semibold text-sky-400 mb-1">08 / Mail Hub</div><p class="text-slate-300">Company mailbox registry, SPF/DKIM/DMARC telemetry, and isolated SMTP relay.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-white/[0.08] flex items-center justify-between bg-obsidian/50">
+        <span class="font-mono text-[11px] text-slate-400">Append-Only Audit Sink + Global Control Plane</span>
+        <button type="button" onclick="closeArchModal(); openDemoModal('demo');" class="btn-primary px-4 py-2 text-xs">
+          Schedule Technical Walkthrough
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[var(--bg-card-solid)] border border-sky-500/40 text-sm font-medium shadow-2xl translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Copied</span>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPTS: THEME, MODALS, 3D PARTICLE LOGO & PIPELINE ENGINE
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. THEME TOGGLE & HEADER SCROLL STATE
+       ------------------------------------------------------------------------ */
+    let currentTheme = 'dark';
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const iconSun = document.getElementById('iconSun');
+    const iconMoon = document.getElementById('iconMoon');
+    const siteHeader = document.getElementById('siteHeader');
+    const headerSignInBtn = document.getElementById('headerSignInBtn');
+    const headerErpBadge = document.getElementById('headerErpBadge');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      htmlEl.setAttribute('data-theme', theme);
+      htmlEl.classList.toggle('dark', theme === 'dark');
+      iconSun.classList.toggle('hidden', theme !== 'dark');
+      iconMoon.classList.toggle('hidden', theme === 'dark');
+      updateHeaderState();
+      if (typeof window.__requestFluidBeamFullPass === 'function') {
+        window.__requestFluidBeamFullPass();
+      }
+    }
+
+    themeToggle.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    function updateHeaderState() {
+      const scrolled = window.scrollY > 40;
+      if (scrolled) {
+        siteHeader.classList.remove('over-hero');
+        siteHeader.classList.add('scrolled');
+        if (currentTheme === 'light') {
+          headerErpBadge.className = 'font-mono text-[10px] font-semibold tracking-widest uppercase px-1.5 py-0.5 rounded bg-blue-600/10 border border-blue-600/20 text-blue-700';
+          headerSignInBtn.className = 'hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition-all cursor-pointer';
+          themeToggle.className = 'w-9 h-9 rounded-xl flex items-center justify-center hover:bg-slate-100 text-slate-700 transition-all cursor-pointer';
+        } else {
+          headerErpBadge.className = 'font-mono text-[10px] font-semibold tracking-widest uppercase px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-sky-300';
+          headerSignInBtn.className = 'hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer';
+          themeToggle.className = 'w-9 h-9 rounded-xl flex items-center justify-center hover:bg-white/15 text-slate-200 transition-all cursor-pointer';
+        }
+      } else {
+        siteHeader.classList.add('over-hero');
+        siteHeader.classList.remove('scrolled');
+        headerErpBadge.className = 'font-mono text-[10px] font-semibold tracking-widest uppercase px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-sky-300';
+        headerSignInBtn.className = 'hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 text-white transition-all cursor-pointer';
+        themeToggle.className = 'w-9 h-9 rounded-xl flex items-center justify-center hover:bg-white/20 text-white transition-all cursor-pointer';
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       2. MODALS & TOAST
+       ------------------------------------------------------------------------ */
+    const demoModal = document.getElementById('demo-modal');
+    const demoModalTitle = document.getElementById('demo-modal-title');
+    const demoForm = document.getElementById('demo-form');
+    const demoSuccess = document.getElementById('demo-success');
+    const archModal = document.getElementById('arch-modal');
+    const toastEl = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastEl.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none'), 2400);
+    }
+
+    function openDemoModal(mode) {
+      demoForm.classList.remove('hidden');
+      demoSuccess.classList.add('hidden');
+      demoModalTitle.textContent = mode === 'signin' ? 'Tenant Workspace Sign In' : mode === 'access' ? 'Request Tenant Access' : 'Book a Live Demo';
+      demoModal.classList.remove('hidden');
+      demoModal.classList.add('flex');
+    }
+    function closeDemoModal() { demoModal.classList.add('hidden'); demoModal.classList.remove('flex'); }
+    function handleDemoSubmit(e) {
+      e.preventDefault();
+      document.getElementById('success-company').textContent = document.getElementById('company-name').value.trim() || 'your team';
+      demoForm.classList.add('hidden');
+      demoSuccess.classList.remove('hidden');
+      demoForm.reset();
+    }
+    function openArchModal() { archModal.classList.remove('hidden'); archModal.classList.add('flex'); }
+    function closeArchModal() { archModal.classList.add('hidden'); archModal.classList.remove('flex'); }
+
+    demoModal.addEventListener('click', (e) => { if (e.target === demoModal) closeDemoModal(); });
+    archModal.addEventListener('click', (e) => { if (e.target === archModal) closeArchModal(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDemoModal(); closeArchModal(); } });
+
+    /* ------------------------------------------------------------------------
+       3. EXACT THREE.JS r128 3D VOLUMETRIC PARTICLE TRICORE LOGO ENGINE
+       ------------------------------------------------------------------------ */
+    const particleState = {
+      repulsionMode: 'strong',
+      repulsionRadius: 1.25,
+      repulsionStrength: 0.24,
+      isVisible: true,
+    };
+
+    function setRepulsionMode(mode) {
+      particleState.repulsionMode = mode;
+      const btnSubtle = document.getElementById('btn-repulse-subtle');
+      const btnStrong = document.getElementById('btn-repulse-strong');
+      if (mode === 'subtle') {
+        particleState.repulsionRadius = 0.85;
+        particleState.repulsionStrength = 0.09;
+        btnSubtle.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors bg-blue-500/30 text-sky-200 border border-sky-400/40 cursor-pointer';
+        btnStrong.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors text-slate-300 hover:text-white cursor-pointer';
+      } else {
+        particleState.repulsionRadius = 1.25;
+        particleState.repulsionStrength = 0.24;
+        btnStrong.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors bg-blue-500/30 text-sky-200 border border-sky-400/40 cursor-pointer';
+        btnSubtle.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-medium transition-colors text-slate-300 hover:text-white cursor-pointer';
+      }
+    }
+
+    let triggerScatterFn = null;
+    function triggerPulseScatter() { if (typeof triggerScatterFn === 'function') triggerScatterFn(); }
+
+    function generateLogoMask() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const cx = 256, hexCy = 275, hexRadius = 62, gapRadius = 82;
+
+      function tracePointyHex(x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 2;
+          const px = x + r * Math.cos(angle);
+          const py = y + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 22;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(206, 78);
+      ctx.lineTo(306, 78);
+      ctx.lineTo(444, 412);
+      ctx.lineTo(68, 412);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#000000';
+      ctx.strokeStyle = '#000000';
+      ctx.lineCap = 'butt';
+      tracePointyHex(cx, hexCy, gapRadius);
+      ctx.fill();
+
+      ctx.lineWidth = 19;
+      ctx.beginPath();
+      ctx.moveTo(cx, hexCy); ctx.lineTo(cx, 40);
+      ctx.moveTo(cx, hexCy); ctx.lineTo(cx, 460);
+      const angleLL = (150 * Math.PI) / 180;
+      ctx.moveTo(cx, hexCy); ctx.lineTo(cx + 280 * Math.cos(angleLL), hexCy + 280 * Math.sin(angleLL));
+      const angleLR = (30 * Math.PI) / 180;
+      ctx.moveTo(cx, hexCy); ctx.lineTo(cx + 280 * Math.cos(angleLR), hexCy + 280 * Math.sin(angleLR));
+      ctx.stroke();
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#FFFFFF';
+      tracePointyHex(cx, hexCy, hexRadius);
+      ctx.fill();
+
+      return { data: ctx.getImageData(0, 0, size, size).data, size, cx, hexCy, hexRadius };
+    }
+
+    function createParticleTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.32, 'rgba(255, 255, 255, 0.85)');
+      grad.addColorStop(0.65, 'rgba(180, 220, 255, 0.25)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function initParticleLogo() {
+      const container = document.getElementById('particle-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 440;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.set(0, 0, 6.0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height);
+      renderer.setClearColor(0x000000, 0);
+      container.appendChild(renderer.domElement);
+
+      const { data, size, cx, hexCy, hexRadius } = generateLogoMask();
+      const interiorPixels = [];
+      const edgePixels = [];
+      const step = 2;
+      for (let y = step; y < size - step; y += step) {
+        for (let x = step; x < size - step; x += step) {
+          if (data[(y * size + x) * 4 + 3] > 140) {
+            const isEdge =
+              data[((y - step) * size + x) * 4 + 3] < 128 ||
+              data[((y + step) * size + x) * 4 + 3] < 128 ||
+              data[(y * size + (x - step)) * 4 + 3] < 128 ||
+              data[(y * size + (x + step)) * 4 + 3] < 128;
+            const isCore = Math.hypot(x - cx, y - hexCy) <= hexRadius + 3;
+            (isEdge ? edgePixels : interiorPixels).push({ x, y, isCore });
+          }
+        }
+      }
+
+      const isMobile = window.innerWidth < 768;
+      const particleCount = isMobile ? 3500 : 7500;
+      const positions = new Float32Array(particleCount * 3);
+      const basePositions = new Float32Array(particleCount * 3);
+      const velocities = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+      const phases = new Float32Array(particleCount);
+
+      const colDeepIndigo = new THREE.Color('#2541B2');
+      const colCobalt = new THREE.Color('#3B82F6');
+      const colSkyLight = new THREE.Color('#60A5FA');
+      const colElectricCyan = new THREE.Color('#38BDF8');
+      const tempColor = new THREE.Color();
+
+      const scale = 3.75 / size;
+      const halfDepth = 0.35;
+
+      for (let i = 0; i < particleCount; i++) {
+        const r = Math.random();
+        let pixel, z;
+        if (r < 0.45) {
+          const pool = Math.random() < 0.2 ? edgePixels : interiorPixels;
+          pixel = pool[Math.floor(Math.random() * pool.length)];
+          z = halfDepth - Math.random() * 0.06;
+        } else if (r < 0.70) {
+          const pool = Math.random() < 0.2 ? edgePixels : interiorPixels;
+          pixel = pool[Math.floor(Math.random() * pool.length)];
+          z = -halfDepth + Math.random() * 0.06;
+        } else {
+          const pool = Math.random() < 0.72 && edgePixels.length > 0 ? edgePixels : interiorPixels;
+          pixel = pool[Math.floor(Math.random() * pool.length)];
+          z = (Math.random() * 2 - 1) * halfDepth;
+        }
+
+        const px = (pixel.x + (Math.random() - 0.5) * 1.4 - 256) * scale;
+        const py = -(pixel.y + (Math.random() - 0.5) * 1.4 - 256) * scale;
+        const i3 = i * 3;
+        positions[i3] = basePositions[i3] = px;
+        positions[i3 + 1] = basePositions[i3 + 1] = py;
+        positions[i3 + 2] = basePositions[i3 + 2] = z;
+        phases[i] = Math.random() * Math.PI * 2;
+
+        const depthNorm = (z + halfDepth) / (halfDepth * 2);
+        if (pixel.isCore) {
+          tempColor.copy(colCobalt).lerp(colElectricCyan, 0.35 + depthNorm * 0.65);
+        } else if (depthNorm > 0.75) {
+          tempColor.copy(colCobalt).lerp(colSkyLight, (depthNorm - 0.75) * 3.2);
+        } else {
+          tempColor.copy(colDeepIndigo).lerp(colCobalt, depthNorm * 1.25);
+        }
+        colors[i3] = tempColor.r; colors[i3 + 1] = tempColor.g; colors[i3 + 2] = tempColor.b;
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const material = new THREE.PointsMaterial({
+        size: isMobile ? 0.052 : 0.044,
+        map: createParticleTexture(),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.94,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+
+      const logoGroup = new THREE.Group();
+      logoGroup.add(new THREE.Points(geometry, material));
+      scene.add(logoGroup);
+
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2(999, 999);
+      const planeZ0 = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      const intersectPoint = new THREE.Vector3();
+      const localPointer = new THREE.Vector3(999, 999, 0);
+      let isPointerOver = false, targetRotX = 0, targetRotY = 0;
+
+      function updatePointer(clientX, clientY) {
+        const rect = container.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        pointerNDC.set(x, y);
+        targetRotY = x * 0.28;
+        targetRotX = -y * 0.22;
+        isPointerOver = true;
+      }
+
+      container.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY));
+      container.addEventListener('pointerleave', () => { isPointerOver = false; targetRotX = 0; targetRotY = 0; });
+      container.addEventListener('touchstart', (e) => { if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      container.addEventListener('touchmove', (e) => { if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      container.addEventListener('touchend', () => { isPointerOver = false; targetRotX = 0; targetRotY = 0; });
+
+      triggerScatterFn = function () {
+        for (let i = 0; i < particleCount; i++) {
+          const i3 = i * 3;
+          const bx = basePositions[i3], by = basePositions[i3 + 1], bz = basePositions[i3 + 2];
+          const dist = Math.hypot(bx, by, bz) || 0.1;
+          const burst = 0.14 + Math.random() * 0.18;
+          velocities[i3] += (bx / dist) * burst + (Math.random() - 0.5) * 0.08;
+          velocities[i3 + 1] += (by / dist) * burst + (Math.random() - 0.5) * 0.08;
+          velocities[i3 + 2] += (bz / dist) * burst + (Math.random() - 0.5) * 0.14;
+        }
+      };
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth, h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      new IntersectionObserver((entries) => {
+        particleState.isVisible = entries[0].isIntersecting;
+      }, { threshold: 0.05 }).observe(container);
+
+      const clock = new THREE.Clock();
+      const springStiffness = 0.068, damping = 0.84;
+
+      function animateHero() {
+        requestAnimationFrame(animateHero);
+        if (!particleState.isVisible) return;
+        const elapsed = clock.getElapsedTime();
+        logoGroup.rotation.y += ((isPointerOver ? targetRotY : Math.sin(elapsed * 0.55) * 0.12) - logoGroup.rotation.y) * 0.06;
+        logoGroup.rotation.x += ((isPointerOver ? targetRotX : Math.cos(elapsed * 0.42) * 0.06) - logoGroup.rotation.x) * 0.06;
+
+        if (isPointerOver) {
+          raycaster.setFromCamera(pointerNDC, camera);
+          if (raycaster.ray.intersectPlane(planeZ0, intersectPoint)) {
+            localPointer.copy(intersectPoint);
+            logoGroup.worldToLocal(localPointer);
+          }
+        }
+
+        const posAttr = geometry.attributes.position;
+        const posArray = posAttr.array;
+        const repRadius = particleState.repulsionRadius;
+        const repRadiusSq = repRadius * repRadius;
+        const repStrength = particleState.repulsionStrength;
+
+        for (let i = 0; i < particleCount; i++) {
+          const i3 = i * 3;
+          let px = posArray[i3], py = posArray[i3 + 1], pz = posArray[i3 + 2];
+          let vx = velocities[i3], vy = velocities[i3 + 1], vz = velocities[i3 + 2];
+
+          if (isPointerOver) {
+            const dx = px - localPointer.x, dy = py - localPointer.y, dz = pz - localPointer.z;
+            const distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq < repRadiusSq && distSq > 0.0001) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / repRadius) * repStrength;
+              vx += (dx / dist) * force;
+              vy += (dy / dist) * force;
+              vz += (dz / dist) * force + force * 0.35;
+            }
+          }
+
+          vx = (vx + (basePositions[i3] - px) * springStiffness) * damping;
+          vy = (vy + (basePositions[i3 + 1] - py) * springStiffness) * damping;
+          vz = (vz + (basePositions[i3 + 2] + Math.sin(elapsed * 1.4 + phases[i]) * 0.018 - pz) * springStiffness) * damping;
+
+          posArray[i3] = px + vx;
+          posArray[i3 + 1] = py + vy;
+          posArray[i3 + 2] = pz + vz;
+          velocities[i3] = vx; velocities[i3 + 1] = vy; velocities[i3 + 2] = vz;
+        }
+        posAttr.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+      animateHero();
+    }
+
+    /* ------------------------------------------------------------------------
+       4. SECTION 5: DEPTH-SHADED PORTRAIT DOCUMENT FUNNEL -> 3-LANE CORE PIPELINE
+       ------------------------------------------------------------------------ */
+    const pipeCanvas = document.getElementById('pipelineCanvas');
+    const pipeCtx = pipeCanvas.getContext('2d');
+    const pipeStage = document.getElementById('pipelineStage');
+    let pipeW = 1100, pipeH = 440, pipeDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const laneMeta = [
+      { lane: 0, label: 'Workforce DB', accent: '#38BDF8', pulse: 0 },
+      { lane: 1, label: 'CRM & Projects', accent: '#10B981', pulse: 0 },
+      { lane: 2, label: 'Vault & Finance', accent: '#818CF8', pulse: 0 },
+    ];
+
+    const docParticles = [];
+    const trailPulses = [];
+    let coreRipple = 0;
+
+    function spawnDocParticle(randomProgress) {
+      const depth = 0.18 + Math.random() * 0.82; // 0.18 far background -> 1.0 crisp foreground
+      return {
+        progress: randomProgress ? Math.random() : -0.08 - Math.random() * 0.12,
+        speed: (0.0022 + Math.random() * 0.0018) * (0.72 + depth * 0.45),
+        depth,
+        laneOffset: (Math.random() * 2 - 1), // -1 to 1 normalized vertical spawn
+        wobbleAmp: 12 + Math.random() * 18,
+        wobbleFreq: 0.018 + Math.random() * 0.018,
+        phase: Math.random() * Math.PI * 2,
+        baseTilt: (Math.random() - 0.5) * 0.92, // up to ±26 deg
+      };
+    }
+
+    function spawnTrailPulse(laneIdx, startT) {
+      const meta = laneMeta[laneIdx];
+      trailPulses.push({
+        t: typeof startT === 'number' ? startT : 0,
+        speed: 0.0072 + Math.random() * 0.0025,
+        lane: laneIdx,
+        accent: meta.accent,
+      });
+    }
+
+    function evalDivergeTrailPoint(t, startX, splitX, endX, cy, targetY) {
+      const totalSpan = Math.max(1, endX - startX);
+      const splitFrac = (splitX - startX) / totalSpan;
+      if (t <= splitFrac) {
+        const u = t / Math.max(0.001, splitFrac);
+        return { x: startX + (splitX - startX) * u, y: cy };
+      }
+      const u = Math.max(0, Math.min(1, (t - splitFrac) / Math.max(0.001, 1 - splitFrac)));
+      const bSpan = endX - splitX;
+      const cp1x = splitX + bSpan * 0.44;
+      const cp2x = splitX + bSpan * 0.46;
+      const omt = 1 - u;
+      const omt2 = omt * omt;
+      const u2 = u * u;
+      const x = omt2 * omt * splitX + 3 * omt2 * u * cp1x + 3 * omt * u2 * cp2x + u2 * u * endX;
+      const y = omt2 * omt * cy + 3 * omt2 * u * cy + 3 * omt * u2 * targetY + u2 * u * targetY;
+      return { x, y };
+    }
+
+    function initPipeline() {
+      docParticles.length = 0;
+      trailPulses.length = 0;
+      for (let i = 0; i < 34; i++) docParticles.push(spawnDocParticle(true));
+      for (let l = 0; l < 3; l++) spawnTrailPulse(l, l * 0.28);
+    }
+
+    function resizePipeCanvas() {
+      const rect = pipeStage.getBoundingClientRect();
+      pipeW = Math.max(320, rect.width);
+      pipeH = Math.max(380, rect.height);
+      pipeCanvas.width = pipeW * pipeDpr;
+      pipeCanvas.height = pipeH * pipeDpr;
+      pipeCtx.setTransform(pipeDpr, 0, 0, pipeDpr, 0, 0);
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawPortraitDoc(ctx, x, y, scale, tilt, depth, isDark) {
+      const w = 34 * scale;
+      const h = 44 * scale;
+      const fold = 8 * scale;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+
+      // Atmospheric Z-Depth shading: far = dimmer/darker, near = crisp/brighter
+      const alpha = 0.22 + depth * 0.76;
+      ctx.globalAlpha = alpha;
+
+      // Document silhouette with folded top-right corner
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + 4, -h / 2);
+      ctx.lineTo(w / 2 - fold, -h / 2);
+      ctx.lineTo(w / 2, -h / 2 + fold);
+      ctx.lineTo(w / 2, h / 2 - 4);
+      ctx.quadraticCurveTo(w / 2, h / 2, w / 2 - 4, h / 2);
+      ctx.lineTo(-w / 2 + 4, h / 2);
+      ctx.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - 4);
+      ctx.lineTo(-w / 2, -h / 2 + 4);
+      ctx.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + 4, -h / 2);
+      ctx.closePath();
+
+      const lum = isDark ? Math.round(32 + depth * 64) : Math.round(218 + depth * 32);
+      ctx.fillStyle = isDark ? `rgb(${lum}, ${lum + 8}, ${lum + 22})` : `rgb(${lum}, ${lum + 3}, ${lum + 8})`;
+      if (depth > 0.65) {
+        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.65)' : 'rgba(15,23,42,0.16)';
+        ctx.shadowBlur = 10 * depth;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = isDark ? `rgba(148,163,184,${0.12 + depth * 0.25})` : `rgba(100,116,139,${0.18 + depth * 0.22})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Fold triangle crease
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - fold, -h / 2);
+      ctx.lineTo(w / 2 - fold, -h / 2 + fold);
+      ctx.lineTo(w / 2, -h / 2 + fold);
+      ctx.closePath();
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)';
+      ctx.fill();
+
+      // Mini avatar/icon box in upper-left + 3 skeleton lines
+      ctx.fillStyle = isDark ? 'rgba(15,23,42,0.55)' : 'rgba(100,116,139,0.28)';
+      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 6 * scale, 10 * scale, 10 * scale, 2.5 * scale);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? 'rgba(15,23,42,0.48)' : 'rgba(100,116,139,0.24)';
+      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 21 * scale, w - 10 * scale, 3 * scale, 1.5);
+      ctx.fill();
+      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 28 * scale, (w - 10 * scale) * 0.78, 3 * scale, 1.5);
+      ctx.fill();
+      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 35 * scale, (w - 10 * scale) * 0.56, 3 * scale, 1.5);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderPipeline(frame) {
+      pipeCtx.clearRect(0, 0, pipeW, pipeH);
+      const isDark = currentTheme === 'dark';
+      const cx = pipeW / 2;
+      const cy = pipeH / 2;
+      const destX = pipeW - (pipeW < 640 ? 54 : 112);
+      const laneYs = [pipeH * 0.24, pipeH * 0.5, pipeH * 0.76];
+
+      // 1. Subtle architectural grid fading at edges
+      pipeCtx.save();
+      pipeCtx.strokeStyle = isDark ? 'rgba(255,255,255,0.032)' : 'rgba(15,23,42,0.04)';
+      pipeCtx.lineWidth = 1;
+      for (let gx = 40; gx < pipeW; gx += 64) {
+        pipeCtx.beginPath(); pipeCtx.moveTo(gx, 0); pipeCtx.lineTo(gx, pipeH); pipeCtx.stroke();
+      }
+      for (let gy = 40; gy < pipeH; gy += 64) {
+        pipeCtx.beginPath(); pipeCtx.moveTo(0, gy); pipeCtx.lineTo(pipeW, gy); pipeCtx.stroke();
+      }
+      pipeCtx.restore();
+
+      // 2. Translucent glowing cyan-blue converging funnel field on the LEFT pulling into center neon gate
+      pipeCtx.save();
+      const funnelGrad = pipeCtx.createLinearGradient(pipeW * 0.08, cy, cx, cy);
+      funnelGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      funnelGrad.addColorStop(0.65, isDark ? 'rgba(37, 99, 235, 0.14)' : 'rgba(37, 99, 235, 0.08)');
+      funnelGrad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.18)');
+      pipeCtx.fillStyle = funnelGrad;
+      pipeCtx.beginPath();
+      pipeCtx.moveTo(pipeW * 0.05, cy - 165);
+      pipeCtx.quadraticCurveTo(pipeW * 0.34, cy - 120, cx - 10, cy - 22);
+      pipeCtx.lineTo(cx - 10, cy + 22);
+      pipeCtx.quadraticCurveTo(pipeW * 0.34, cy + 120, pipeW * 0.05, cy + 165);
+      pipeCtx.closePath();
+      pipeCtx.fill();
+      pipeCtx.restore();
+
+      // 3. Update & depth-sort Left-side portrait document cards (progressive funneling + shrinking wobble)
+      docParticles.sort((a, b) => a.depth - b.depth);
+      const maxSpread = pipeH * 0.41;
+
+      for (let i = 0; i < docParticles.length; i++) {
+        const p = docParticles[i];
+        p.progress += p.speed;
+        if (p.progress >= 1.0) {
+          coreRipple = 1;
+          // Launch a glowing light-trail pulse from the center core icon into one of the 3 paths
+          const laneIdx = Math.floor(Math.random() * 3);
+          const tooClose = trailPulses.some((tp) => tp.lane === laneIdx && tp.t < 0.22);
+          if (!tooClose && trailPulses.length < 12) {
+            spawnTrailPulse(laneIdx, 0);
+          }
+          docParticles[i] = spawnDocParticle(false);
+          continue;
+        }
+        if (p.progress < 0) continue;
+
+        const prog = Math.max(0, Math.min(1, p.progress));
+        const x = pipeW * 0.04 + prog * (cx - pipeW * 0.04 - 14);
+        const spread = maxSpread * Math.pow(1 - prog, 1.55);
+        const wobble = p.wobbleAmp * (1 - prog);
+        const y = cy + p.laneOffset * spread + Math.sin(frame * p.wobbleFreq + p.phase) * wobble;
+        const tilt = p.baseTilt * Math.pow(1 - prog, 1.25);
+        const scale = 0.62 + p.depth * 0.44;
+
+        drawPortraitDoc(pipeCtx, x, y, scale, tilt, p.depth, isDark);
+      }
+
+      // 4. Right-side glowing light-trail tracks starting at one trunk in the core icon and diverging into three
+      const startX = cx + 8;
+      const endX = destX - 31;
+      const splitX = startX + Math.min(86, Math.max(28, (endX - startX) * 0.24));
+      const branchSpan = Math.max(1, endX - splitX);
+      const cp1x = splitX + branchSpan * 0.44;
+      const cp2x = splitX + branchSpan * 0.46;
+
+      // Shared single-point origin trunk leaving #coreLens center
+      pipeCtx.save();
+      const trunkGrad = pipeCtx.createLinearGradient(startX, cy, splitX, cy);
+      trunkGrad.addColorStop(0, isDark ? 'rgba(224,242,254,0.95)' : 'rgba(37,99,235,0.85)');
+      trunkGrad.addColorStop(1, isDark ? 'rgba(56,189,248,0.85)' : 'rgba(56,189,248,0.75)');
+      pipeCtx.strokeStyle = isDark ? 'rgba(56,189,248,0.22)' : 'rgba(37,99,235,0.14)';
+      pipeCtx.lineWidth = 8;
+      pipeCtx.lineCap = 'round';
+      pipeCtx.beginPath();
+      pipeCtx.moveTo(startX, cy);
+      pipeCtx.lineTo(splitX, cy);
+      pipeCtx.stroke();
+
+      pipeCtx.strokeStyle = trunkGrad;
+      pipeCtx.lineWidth = 2.2;
+      pipeCtx.beginPath();
+      pipeCtx.moveTo(startX, cy);
+      pipeCtx.lineTo(splitX, cy);
+      pipeCtx.stroke();
+      pipeCtx.restore();
+
+      // Three diverging colored spline traces from splitX -> department nodes
+      for (let i = 0; i < 3; i++) {
+        const ny = laneYs[i];
+        const accent = laneMeta[i].accent;
+        pipeCtx.save();
+        pipeCtx.lineCap = 'round';
+
+        // Soft ambient trail aura
+        pipeCtx.strokeStyle = accent;
+        pipeCtx.globalAlpha = isDark ? 0.16 : 0.12;
+        pipeCtx.lineWidth = 7.5;
+        pipeCtx.beginPath();
+        pipeCtx.moveTo(splitX, cy);
+        pipeCtx.bezierCurveTo(cp1x, cy, cp2x, ny, endX, ny);
+        pipeCtx.stroke();
+
+        // Crisp glowing colored line
+        const lineGrad = pipeCtx.createLinearGradient(splitX, cy, endX, ny);
+        lineGrad.addColorStop(0, isDark ? 'rgba(125,211,252,0.82)' : 'rgba(37,99,235,0.70)');
+        lineGrad.addColorStop(0.35, accent);
+        lineGrad.addColorStop(1, accent);
+        pipeCtx.globalAlpha = isDark ? 0.78 : 0.65;
+        pipeCtx.strokeStyle = lineGrad;
+        pipeCtx.lineWidth = 1.9;
+        pipeCtx.beginPath();
+        pipeCtx.moveTo(splitX, cy);
+        pipeCtx.bezierCurveTo(cp1x, cy, cp2x, ny, endX, ny);
+        pipeCtx.stroke();
+
+        pipeCtx.restore();
+      }
+
+      // Luminous divergence node at the 1 -> 3 split point
+      pipeCtx.save();
+      const splitGlow = pipeCtx.createRadialGradient(splitX, cy, 0, splitX, cy, 11);
+      splitGlow.addColorStop(0, isDark ? 'rgba(224,242,254,0.9)' : 'rgba(37,99,235,0.75)');
+      splitGlow.addColorStop(0.45, 'rgba(56,189,248,0.35)');
+      splitGlow.addColorStop(1, 'rgba(56,189,248,0)');
+      pipeCtx.fillStyle = splitGlow;
+      pipeCtx.beginPath();
+      pipeCtx.arc(splitX, cy, 11, 0, Math.PI * 2);
+      pipeCtx.fill();
+      pipeCtx.restore();
+
+      // 5. Center core receptor ripple (harmonized with WebGL fluid plasma beam)
+      if (coreRipple > 0.01) {
+        pipeCtx.save();
+        pipeCtx.strokeStyle = `rgba(56, 189, 248, ${coreRipple * 0.65})`;
+        pipeCtx.lineWidth = 2;
+        pipeCtx.beginPath();
+        pipeCtx.arc(cx, cy, 42 + (1 - coreRipple) * 38, 0, Math.PI * 2);
+        pipeCtx.stroke();
+        pipeCtx.restore();
+        coreRipple *= 0.91;
+      }
+
+      // 6. Travelling colored glowing energy pulses tracing from core -> 3 diverging database targets
+      for (let i = trailPulses.length - 1; i >= 0; i--) {
+        const tp = trailPulses[i];
+        tp.t += tp.speed;
+        const targetY = laneYs[tp.lane];
+        if (tp.t >= 1.0) {
+          laneMeta[tp.lane].pulse = 1;
+          trailPulses.splice(i, 1);
+          continue;
+        }
+
+        const segCount = 14;
+        const tailSpan = 0.16;
+        pipeCtx.save();
+        pipeCtx.lineCap = 'round';
+        for (let s = 0; s < segCount; s++) {
+          const f0 = s / segCount;
+          const f1 = (s + 1) / segCount;
+          const t0 = Math.max(0, tp.t - tailSpan * (1 - f0));
+          const t1 = Math.max(0, tp.t - tailSpan * (1 - f1));
+          const p0 = evalDivergeTrailPoint(t0, startX, splitX, endX, cy, targetY);
+          const p1 = evalDivergeTrailPoint(t1, startX, splitX, endX, cy, targetY);
+
+          // Colored tail smoothly blends out of unified cyan core along the diverging curve
+          pipeCtx.strokeStyle = t1 < 0.24 ? '#7DD3FC' : tp.accent;
+          pipeCtx.globalAlpha = Math.pow(f1, 1.8) * (isDark ? 0.92 : 0.78);
+          pipeCtx.lineWidth = 1.5 + 3.2 * f1;
+          pipeCtx.beginPath();
+          pipeCtx.moveTo(p0.x, p0.y);
+          pipeCtx.lineTo(p1.x, p1.y);
+          pipeCtx.stroke();
+        }
+
+        // Crisp photon head along the trail
+        const head = evalDivergeTrailPoint(tp.t, startX, splitX, endX, cy, targetY);
+        pipeCtx.shadowColor = tp.accent;
+        pipeCtx.shadowBlur = isDark ? 14 : 8;
+        pipeCtx.fillStyle = isDark ? '#F0F9FF' : tp.accent;
+        pipeCtx.globalAlpha = 1;
+        pipeCtx.beginPath();
+        pipeCtx.arc(head.x, head.y, 2.8, 0, Math.PI * 2);
+        pipeCtx.fill();
+        pipeCtx.restore();
+      }
+
+      // 7. Right-side 3 Department/Database target nodes with precision crosshair reticle rings
+      for (let i = 0; i < 3; i++) {
+        const node = laneMeta[i];
+        const ny = laneYs[i];
+        pipeCtx.save();
+
+        // Precision crosshair reticle ring
+        pipeCtx.strokeStyle = isDark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.16)';
+        pipeCtx.lineWidth = 1.1;
+        pipeCtx.beginPath();
+        pipeCtx.arc(destX, ny, 30, 0, Math.PI * 2);
+        pipeCtx.stroke();
+        // Crosshair ticks
+        pipeCtx.beginPath();
+        pipeCtx.moveTo(destX, ny - 37); pipeCtx.lineTo(destX, ny - 26);
+        pipeCtx.moveTo(destX, ny + 26); pipeCtx.lineTo(destX, ny + 37);
+        pipeCtx.moveTo(destX - 37, ny); pipeCtx.lineTo(destX - 26, ny);
+        pipeCtx.moveTo(destX + 26, ny); pipeCtx.lineTo(destX + 37, ny);
+        pipeCtx.stroke();
+
+        // Dock pulse glow
+        if (node.pulse > 0.01) {
+          pipeCtx.strokeStyle = node.accent;
+          pipeCtx.globalAlpha = node.pulse * 0.85;
+          pipeCtx.lineWidth = 2.4;
+          pipeCtx.beginPath();
+          pipeCtx.arc(destX, ny, 30 + (1 - node.pulse) * 18, 0, Math.PI * 2);
+          pipeCtx.stroke();
+          pipeCtx.globalAlpha = 1;
+          node.pulse *= 0.9;
+        }
+
+        // Core node circle
+        pipeCtx.fillStyle = isDark ? '#0B1024' : '#FFFFFF';
+        pipeCtx.strokeStyle = node.accent;
+        pipeCtx.lineWidth = 1.75;
+        pipeCtx.beginPath();
+        pipeCtx.arc(destX, ny, 20, 0, Math.PI * 2);
+        pipeCtx.fill();
+        pipeCtx.stroke();
+
+        // Minimal DB/Dept vector icon
+        pipeCtx.strokeStyle = node.accent;
+        pipeCtx.lineWidth = 1.7;
+        if (i === 0) {
+          pipeCtx.beginPath(); pipeCtx.arc(destX, ny - 3, 4.5, 0, Math.PI * 2); pipeCtx.stroke();
+          pipeCtx.beginPath(); pipeCtx.arc(destX, ny + 9, 8, Math.PI * 1.15, Math.PI * 1.85); pipeCtx.stroke();
+        } else if (i === 1) {
+          drawRoundRect(pipeCtx, destX - 8, ny - 7, 6.5, 14, 1.5); pipeCtx.stroke();
+          drawRoundRect(pipeCtx, destX + 1.5, ny - 7, 6.5, 9, 1.5); pipeCtx.stroke();
+        } else {
+          pipeCtx.beginPath();
+          pipeCtx.moveTo(destX, ny - 9); pipeCtx.lineTo(destX + 8, ny - 5); pipeCtx.lineTo(destX + 8, ny + 1);
+          pipeCtx.quadraticCurveTo(destX + 8, ny + 8, destX, ny + 10);
+          pipeCtx.quadraticCurveTo(destX - 8, ny + 8, destX - 8, ny + 1);
+          pipeCtx.lineTo(destX - 8, ny - 5); pipeCtx.closePath(); pipeCtx.stroke();
+        }
+
+        // Verified mini check badge
+        pipeCtx.fillStyle = node.accent;
+        pipeCtx.beginPath();
+        pipeCtx.arc(destX + 15, ny - 15, 6, 0, Math.PI * 2);
+        pipeCtx.fill();
+        pipeCtx.strokeStyle = '#050814';
+        pipeCtx.lineWidth = 1.6;
+        pipeCtx.beginPath();
+        pipeCtx.moveTo(destX + 12.5, ny - 15);
+        pipeCtx.lineTo(destX + 14.3, ny - 13.2);
+        pipeCtx.lineTo(destX + 17.8, ny - 16.8);
+        pipeCtx.stroke();
+
+        pipeCtx.restore();
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       5. SECTION 6: 8-MODULE INTERACTIVE DOCK & LIVE WORKSPACE PREVIEWS
+       ------------------------------------------------------------------------ */
+    const modulesData = [
+      {
+        id: 'workforce', name: 'Workforce', badge: 'CORE', badgeColor: 'bg-blue-500/15 text-sky-400', grad: 'from-blue-400 to-blue-600',
+        path: 'tenant.tricore.io / workforce',
+        desc: 'Geofenced Haversine check-ins, hybrid shift approvals, and composite engineering KPI velocity.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>',
+        mockup: `<div class="space-y-2.5 text-xs"><div class="grid grid-cols-3 gap-2.5 mb-3"><div class="p-3 rounded-xl bg-[var(--mockup-row)] border border-[var(--border-hairline)]"><div class="text-[10px] text-[var(--text-muted)]">Checked In</div><div class="font-bold text-base mt-0.5">128 / 132</div></div><div class="p-3 rounded-xl bg-[var(--mockup-row)] border border-[var(--border-hairline)]"><div class="text-[10px] text-[var(--text-muted)]">Geofence</div><div class="font-bold text-base text-emerald-400 mt-0.5">99.2%</div></div><div class="p-3 rounded-xl bg-[var(--mockup-row)] border border-[var(--border-hairline)]"><div class="text-[10px] text-[var(--text-muted)]">Avg KPI</div><div class="font-bold text-base text-sky-400 mt-0.5">94.8</div></div></div><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span>Amara Okafor • Staff Eng</span><span class="text-emerald-400 font-mono">HQ 42m • 08:54</span></div><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span>Daniel Chen • DevOps</span><span class="text-sky-400 font-mono">Remote • 09:01</span></div></div>`
+      },
+      {
+        id: 'crm', name: 'CRM Pipeline', badge: 'CORE', badgeColor: 'bg-emerald-500/15 text-emerald-400', grad: 'from-emerald-400 to-emerald-600',
+        path: 'tenant.tricore.io / crm',
+        desc: 'Customer 360° profiles, follow-up radar, and 1-click proposal-to-project conversion locks.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="10" rx="1.5"/><path d="M9 9h6"/></svg>',
+        mockup: `<div class="grid grid-cols-3 gap-3 text-xs"><div class="p-3 rounded-xl bg-[var(--mockup-row)] space-y-2"><div class="font-mono text-[10px] text-[var(--text-muted)]">DISCOVERY</div><div class="p-2.5 rounded-lg bg-[var(--bg-card-solid)] border border-[var(--border-hairline)]"><div class="font-semibold">NovaPay API</div><div class="text-emerald-400 font-mono mt-1">$48,000</div></div></div><div class="p-3 rounded-xl bg-[var(--mockup-row)] space-y-2"><div class="font-mono text-[10px] text-sky-400">PROPOSAL</div><div class="p-2.5 rounded-lg bg-[var(--bg-card-solid)] border border-[var(--border-hairline)]"><div class="font-semibold">Helios Cloud</div><div class="text-emerald-400 font-mono mt-1">$112,000</div></div></div><div class="p-3 rounded-xl bg-[var(--mockup-row)] space-y-2"><div class="font-mono text-[10px] text-emerald-400">WON -> PROJ</div><div class="p-2.5 rounded-lg bg-[var(--bg-card-solid)] border border-[var(--border-hairline)]"><div class="font-semibold">Kestrel Bio</div><div class="text-emerald-400 font-mono mt-1">$86,500</div></div></div></div>`
+      },
+      {
+        id: 'projects', name: 'Projects', badge: 'LIVE', badgeColor: 'bg-indigo-500/15 text-indigo-400', grad: 'from-indigo-400 to-indigo-600',
+        path: 'tenant.tricore.io / projects',
+        desc: 'Strict stage transitions, milestone billing, and automated 14d/30d stall detection guards.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+        mockup: `<div class="space-y-3.5 text-xs"><div class="flex justify-between font-semibold"><span>Kestrel Bio — Core API v2</span><span class="text-emerald-400 font-mono">On Track</span></div><div><div class="flex justify-between mb-1"><span>Milestone 1: Auth & RLS</span><span>100%</span></div><div class="h-2 rounded-full bg-blue-500/15"><div class="h-full w-full bg-emerald-400 rounded-full"></div></div></div><div><div class="flex justify-between mb-1"><span>Milestone 2: Vault Sync</span><span>84%</span></div><div class="h-2 rounded-full bg-blue-500/15"><div class="h-full w-[84%] bg-indigo-500 rounded-full"></div></div></div></div>`
+      },
+      {
+        id: 'vault', name: 'Client Vault', badge: 'AES-256', badgeColor: 'bg-amber-500/15 text-amber-400', grad: 'from-amber-400 to-orange-500',
+        path: 'tenant.tricore.io / vault',
+        desc: '3-tier envelope-encrypted SSH, cPanel, and DNS secrets with JIT time-bound reveals.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+        mockup: `<div class="space-y-2.5 text-xs"><div class="flex items-center justify-between p-3 rounded-xl bg-[var(--mockup-row)] border border-[var(--border-hairline)]"><div><div class="font-semibold">Prod-Cluster-01 (SSH)</div><div class="font-mono text-[var(--text-muted)] mt-0.5">ssh-ed25519 •••••••••9xK2</div></div><button type="button" data-copy="ssh-ed25519 AAAAC3NzaC1TriCoreVault9xK2" class="px-3 py-1.5 rounded-lg bg-blue-500/15 text-sky-400 hover:bg-blue-500/25 font-mono font-semibold cursor-pointer">JIT Copy</button></div><div class="flex items-center justify-between p-3 rounded-xl bg-[var(--mockup-row)] border border-[var(--border-hairline)]"><div><div class="font-semibold">Cloudflare DNS Token</div><div class="font-mono text-[var(--text-muted)] mt-0.5">cf_live_•••••••••7M4Q</div></div><button type="button" data-copy="cf_live_tricore_masked_7M4Q" class="px-3 py-1.5 rounded-lg bg-blue-500/15 text-sky-400 hover:bg-blue-500/25 font-mono font-semibold cursor-pointer">JIT Copy</button></div></div>`
+      },
+      {
+        id: 'finance', name: 'Finance', badge: 'BIGINT', badgeColor: 'bg-rose-500/15 text-rose-400', grad: 'from-rose-400 to-rose-600',
+        path: 'tenant.tricore.io / finance',
+        desc: 'Exact BIGINT minor-unit ledger, immutable paid invoices, and attendance-linked payroll.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+        mockup: `<div class="space-y-2.5 text-xs"><div class="p-3.5 rounded-xl bg-[var(--mockup-row)] flex justify-between items-center"><div><div class="text-[var(--text-muted)]">Monthly Recurring Revenue</div><div class="text-xl font-bold mt-0.5">$284,400.00</div></div><span class="font-mono text-emerald-400">+18.4%</span></div><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span>INV-2041 • Kestrel Bio</span><span class="font-mono text-emerald-400">PAID • $24,500</span></div></div>`
+      },
+      {
+        id: 'mail', name: 'Mail Hub', badge: 'SMTP', badgeColor: 'bg-cyan-500/15 text-cyan-400', grad: 'from-cyan-400 to-sky-600',
+        path: 'tenant.tricore.io / mail-hub',
+        desc: 'Company mailbox registry, SPF/DKIM/DMARC domain health telemetry, and isolated SMTP relay.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>',
+        mockup: `<div class="space-y-2.5 text-xs"><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span class="font-mono">ops@novadev.io</span><span class="text-emerald-400 font-mono">SPF • DKIM • DMARC PASS</span></div><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span class="font-mono">billing@novadev.io</span><span class="text-emerald-400 font-mono">99.9% Deliverability</span></div></div>`
+      },
+      {
+        id: 'iam', name: 'IAM & RBAC', badge: 'RLS', badgeColor: 'bg-slate-500/20 text-sky-400', grad: 'from-slate-600 to-slate-800',
+        path: 'tenant.tricore.io / iam',
+        desc: 'Argon2id authentication, TOTP MFA, granular RBAC policies, and instant offboarding revocation.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        mockup: `<div class="space-y-2.5 text-xs"><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span>Role: Principal Architect</span><span class="font-mono text-sky-400">L4 Vault + RBAC</span></div><div class="flex justify-between p-3 rounded-xl bg-[var(--mockup-row)]"><span>MFA Enforcement</span><span class="font-mono text-emerald-400">100% Active</span></div></div>`
+      },
+      {
+        id: 'audit', name: 'Audit Sink', badge: 'IMMUTABLE', badgeColor: 'bg-violet-500/15 text-violet-400', grad: 'from-violet-400 to-purple-600',
+        path: 'tenant.tricore.io / audit-sink',
+        desc: 'Append-only cryptographic audit trail capturing every secret reveal, invoice lock, and role change.',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+        mockup: `<div class="space-y-2 text-xs font-mono"><div class="p-2.5 rounded-lg bg-[var(--mockup-row)] text-sky-400">[15:42:08] VAULT.REVEAL actor=d.chen target=prod-01</div><div class="p-2.5 rounded-lg bg-[var(--mockup-row)] text-emerald-400">[15:41:19] FINANCE.LOCK invoice=INV-2041</div><div class="p-2.5 rounded-lg bg-[var(--mockup-row)] text-slate-400">[15:39:04] RLS.POLICY verified tenant_id=t_98a1</div></div>`
+      }
+    ];
+
+    const dockEl = document.getElementById('moduleDock');
+    const detailLeft = document.getElementById('moduleDetailLeft');
+    const detailRight = document.getElementById('moduleDetailRight');
+    const mockupPath = document.getElementById('mockupPath');
+
+    function selectModule(id) {
+      const mod = modulesData.find((m) => m.id === id) || modulesData[0];
+      document.querySelectorAll('.dock-item').forEach((el) => el.classList.toggle('active', el.getAttribute('data-id') === mod.id));
+      detailLeft.innerHTML = `
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${mod.grad} text-white flex items-center justify-center shadow-lg">${mod.icon}</div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h3 class="font-display font-bold text-2xl sm:text-3xl tracking-tight">${mod.name}</h3>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${mod.badgeColor}">${mod.badge}</span>
+        </div>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">${mod.desc}</p>
+        <div class="pt-1">
+          <button type="button" onclick="openArchModal()" class="btn-primary px-5 py-2.5 text-sm">
+            <span>Explore Architecture</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      `;
+      mockupPath.textContent = mod.path;
+      detailRight.style.opacity = '0';
+      setTimeout(() => {
+        detailRight.innerHTML = mod.mockup;
+        detailRight.style.opacity = '1';
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.onclick = () => {
+            const ta = document.createElement('textarea');
+            ta.value = btn.getAttribute('data-copy');
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            showToast('JIT secret copied — auto-expiring in 60s');
+          };
+        });
+      }, 110);
+    }
+
+    modulesData.forEach((mod) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `dock-item bg-gradient-to-br ${mod.grad} text-white`;
+      btn.setAttribute('data-id', mod.id);
+      btn.innerHTML = `${mod.icon}<span class="dock-tooltip">${mod.name}</span>`;
+      btn.addEventListener('click', () => selectModule(mod.id));
+      dockEl.appendChild(btn);
+    });
+    document.querySelectorAll('[data-select-module]').forEach((el) => {
+      el.addEventListener('click', () => selectModule(el.getAttribute('data-select-module')));
+    });
+    selectModule('workforce');
+
+    /* ------------------------------------------------------------------------
+       6. WEBGL SDF FLUID PLASMA BEAM + REAL-TIME DOM OBSTACLE SPILL ENGINE
+       ------------------------------------------------------------------------ */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+    let lastScrollY = window.scrollY || 0;
+    let smoothScrollVel = 0;
+
+    function onScroll() {
+      updateHeaderState();
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', resizePipeCanvas);
+
+    function initFluidBeam() {
+      const stageEl = document.getElementById('beamDocumentStage');
+      const canvas = document.getElementById('fluidBeamCanvas');
+      const funnelSpacer = document.getElementById('beamFunnelSpacer');
+      const flareSpacer = document.getElementById('beamFlareSpacer');
+      if (!stageEl || !canvas || !funnelSpacer || !flareSpacer) return;
+
+      const OVERLAP_Y = 190.0; // Matches CSS top: -190px; bottom: -190px;
+      const MAX_OBS = 20;
+      const obstacleEls = Array.from(document.querySelectorAll('[data-beam-obstacle]'));
+
+      // Stable per-element random seed so each obstacle has its own independent fluid slosh phase
+      const elSeeds = new Map();
+      obstacleEls.forEach((el, idx) => {
+        elSeeds.set(el, (idx + 1) * 1.6180339 + ((idx * 7) % 5) * 0.43);
+      });
+
+      const gl = canvas.getContext('webgl', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      });
+
+      let stageW = stageEl.clientWidth || window.innerWidth;
+      let stageH = stageEl.offsetHeight || 4000;
+      let canvasCssH = stageH + OVERLAP_Y * 2.0;
+      let scaleX = 1.0;
+      let scaleY = 1.0;
+      let needsFullPass = true;
+
+      window.__requestFluidBeamFullPass = function () {
+        needsFullPass = true;
+      };
+
+      // 2D Canvas fallback if WebGL is unavailable
+      if (!gl) {
+        const ctx2d = canvas.getContext('2d');
+        function resizeFallback() {
+          stageW = stageEl.clientWidth || window.innerWidth;
+          stageH = stageEl.offsetHeight || 4000;
+          canvasCssH = stageH + OVERLAP_Y * 2.0;
+          canvas.width = stageW;
+          canvas.height = Math.min(8192, Math.round(canvasCssH));
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          const cx = stageW * 0.5;
+          const grad = ctx2d.createLinearGradient(cx - 26, 0, cx + 26, 0);
+          grad.addColorStop(0, 'rgba(37,99,235,0)');
+          grad.addColorStop(0.5, 'rgba(56,189,248,0.85)');
+          grad.addColorStop(1, 'rgba(37,99,235,0)');
+          ctx2d.fillStyle = grad;
+          ctx2d.fillRect(cx - 26, OVERLAP_Y * 0.5, 52, canvas.height - OVERLAP_Y);
+        }
+        window.addEventListener('resize', resizeFallback);
+        resizeFallback();
+        return;
+      }
+
+      const maxRb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+      const maxVp = gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [4096, 4096];
+      const maxGpuDim = Math.min(maxRb, maxTex, maxVp[1] || 4096, 12288) - 64;
+
+      const vertSrc = `
+        attribute vec2 aPos;
+        void main() {
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const fragSrc = `
+        precision highp float;
+
+        const int MAX_OBS = 20;
+        const float PI = 3.14159265359;
+
+        uniform vec2 uRes;
+        uniform vec2 uScale;
+        uniform float uTime;
+        uniform float uScrollVel;
+        uniform float uTopY;
+        uniform float uTopH;
+        uniform float uBotY;
+        uniform float uBotH;
+        uniform float uIsDark;
+        uniform int uObsCount;
+        uniform vec4 uObsRect[MAX_OBS]; // cx, cy, hw, hh
+        uniform vec4 uObsMeta[MAX_OBS]; // rad, sideSign, seed, exitLen
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          v += 0.55 * vnoise(p);
+          v += 0.30 * vnoise(p * 2.07 + vec2(17.3, -9.1));
+          v += 0.15 * vnoise(p * 4.13 + vec2(-5.7, 23.4));
+          return v;
+        }
+
+        float sdRoundedBox(vec2 p, vec2 b, float r) {
+          float rr = min(r, min(b.x, b.y));
+          vec2 q = abs(p) - b + rr;
+          return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rr;
+        }
+
+        // Accumulate volumetric fluid layers (filament, core, midHalo, outerSmoke) from a stream branch
+        vec4 evalFluidBranch(float dist, float weight, float turb, float pulse, float filamentScale) {
+          float w = max(weight, 0.001);
+          float widthScale = 0.32 + 0.88 * w;
+          float d = max(dist, 0.0);
+          float fil  = exp(-(d * d) / max(0.7, 5.4 * widthScale * widthScale)) * (0.68 + 0.62 * pulse) * smoothstep(0.14, 0.55, w) * filamentScale;
+          float cor  = exp(-d / max(1.1, 5.2 * widthScale)) * (0.82 + 0.34 * turb) * smoothstep(0.03, 0.32, w);
+          float halo = exp(-d / max(4.0, 16.5 * (0.55 + 0.55 * w))) * 0.52 * clamp(w * 0.95, 0.0, 1.2);
+          float fog  = exp(-d / max(12.0, 44.0 * (0.50 + 0.60 * w))) * 0.25 * clamp(w * 0.90, 0.0, 1.15);
+          return vec4(fil, cor, halo, fog);
+        }
+
+        // Delicate sparkling specks detaching from the bottom corner & thin underside film (~1.2-1.4px, ~45px drop)
+        float evalDropletLayer(vec2 p, vec2 c, float hw, float bot, float rad, float sideSign, float seed, vec2 cellSize, float fallSpeed, float maxR, float layerBias) {
+          float localX = (p.x - c.x) * sideSign;
+          if (localX < 8.0 || localX > hw + 28.0) return 0.0;
+          float fallY = (p.y - bot) - uTime * fallSpeed;
+          vec2 uv = vec2(localX, fallY) / cellSize;
+          vec2 cid = floor(uv);
+
+          float h1 = hash21(cid + vec2(seed * 3.17, layerBias));
+          float h2 = hash21(cid * vec2(1.73, 2.31) + vec2(layerBias * 7.1, seed * 1.9));
+          float h3 = hash21(cid * vec2(2.91, 1.37) + vec2(seed * 5.3, layerBias * 3.7));
+
+          vec2 spawnPos = vec2(mix(0.26, 0.74, h1), mix(0.26, 0.74, h2));
+          float dropLX = (cid.x + spawnPos.x) * cellSize.x;
+          float dropDY = (cid.y + spawnPos.y) * cellSize.y + uTime * fallSpeed;
+
+          // Detach height tracks the rounded bottom corner closely
+          float cornerR = max(rad, 8.0);
+          float cornerInset = max(0.0, dropLX - (hw - cornerR));
+          float startDY = -clamp(cornerInset / cornerR, 0.0, 1.1) * (cornerR * 0.55);
+
+          float lifeY = dropDY - startDY;
+          if (lifeY < -1.0 || lifeY > 54.0) return 0.0;
+          if (dropLX < 16.0 || dropLX > hw + 18.0) return 0.0;
+
+          // More specks cluster under the corner; delicate trail under the underside edge
+          float cornerDensity = mix(0.28, 0.72, smoothstep(hw * 0.25, hw + 2.0, dropLX));
+          if (h3 > cornerDensity) return 0.0;
+
+          float env = smoothstep(-1.0, 5.0, lifeY) * (1.0 - smoothstep(22.0, 50.0, lifeY));
+          float r = mix(maxR, 0.80, clamp(lifeY / 50.0, 0.0, 1.0));
+          vec2 delta = (uv - (cid + spawnPos)) * cellSize;
+          vec2 teardrop = vec2(delta.x * 1.14, delta.y * 0.76);
+          float d2 = dot(teardrop, teardrop);
+          return exp(-d2 / max(r * r, 0.30)) * env * mix(0.55, 1.0, h3);
+        }
+
+        void main() {
+          // Document-local coordinates: p.y == uTopY is Hero bottom; p.y == uBotY is Footer top
+          vec2 p = vec2(gl_FragCoord.x / uScale.x, uRes.y - gl_FragCoord.y / uScale.y);
+
+          if (p.y <= 4.0 || p.y >= uRes.y - 4.0) {
+            gl_FragColor = vec4(0.0);
+            return;
+          }
+
+          float centerX = uRes.x * 0.5;
+          float dx = p.x - centerX;
+          float worldY = mod(p.y, 8192.0);
+
+          // Dampen lateral wave near Hero & Footer mouths so joints stay centered
+          float mouthLock = smoothstep(uTopY + 20.0, uTopY + uTopH * 0.85, p.y)
+                          * (1.0 - smoothstep(uBotY - uBotH * 0.85, uBotY - 20.0, p.y));
+
+          // Slow, viscous liquid undulation (~3.8x slower fall drift)
+          float wave = (
+            sin(worldY * 0.010 - uTime * 0.62) * 3.2 +
+            sin(worldY * 0.023 - uTime * 0.98 + 1.4) * 1.6
+          ) * mouthLock;
+
+          // Estuary radial expansion inside Hero (p.y < uTopY) and inside Footer (p.y > uBotY)
+          float inHeroT = clamp((uTopY - p.y) / max(uTopY - 12.0, 1.0), 0.0, 1.0);
+          float inFootT = clamp((p.y - uBotY) / max((uRes.y - uBotY) - 12.0, 1.0), 0.0, 1.0);
+          float estuaryT = max(inHeroT, inFootT);
+          float estuaryFade = (1.0 - smoothstep(0.05, 0.92, estuaryT));
+          float estuarySpread = 1.0 + 16.0 * estuaryT * estuaryT;
+
+          float velBoost = clamp(abs(uScrollVel) * 0.005, 0.0, 0.45);
+          float turbMain = fbm(vec2(dx * 0.030, worldY * 0.013 - uTime * 0.48));
+          float pulse1 = pow(max(0.5 + 0.5 * sin(worldY * 0.017 - uTime * (1.05 + velBoost)), 0.0001), 6.0);
+          float pulse2 = pow(max(0.5 + 0.5 * sin(worldY * 0.0085 - uTime * (0.68 + velBoost * 0.6) + 2.2), 0.0001), 8.0);
+          float pulseMix = 0.55 * pulse1 + 0.45 * pulse2;
+
+          float shaftMask = 1.0;
+          float mainTipShift = 0.0;
+          float mainSlope = 0.0;
+          float mainFunnelHW = 0.0;
+          float mainFunnelBoost = 0.0;
+          float interiorMask = 1.0;
+          float textVeil = 1.0;
+
+          vec4 accumFluid = vec4(0.0); // fil, core, midHalo, outerFog
+          float splashGlow = 0.0;
+          float spillVapor = 0.0;
+
+          // Evaluate DOM card collisions: one-sided flank spill, whisper-thin underside wrap,
+          // tight side mist, minimal droplet specks, and curved meniscus bottom exit
+          for (int i = 0; i < MAX_OBS; i++) {
+            if (i >= uObsCount) break;
+            vec4 rect = uObsRect[i];
+            vec4 meta = uObsMeta[i];
+
+            vec2 c = rect.xy;
+            vec2 halfSize = rect.zw;
+            float hw = halfSize.x;
+            float hh = halfSize.y;
+            float rad = meta.x;
+            float mode = meta.y;
+            float seed = meta.z;
+            float exitLen = max(meta.w, 16.0);
+
+            vec2 rel = p - c;
+            float top = c.y - hh;
+            float bot = c.y + hh;
+
+            if (mode > 2.5) {
+              // Centered typography block: keep atmospheric blue smoke, veil hot filament for legibility
+              if (p.y > top - 28.0 && p.y < bot + 28.0) {
+                float dTxt = sdRoundedBox(rel, vec2(min(hw, 215.0), max(8.0, hh - 4.0)), 22.0);
+                textVeil *= mix(0.16, 1.0, smoothstep(-18.0, 14.0, dTxt));
+              }
+              continue;
+            }
+
+            // Chosen flow side: -1.0 = Left side only, +1.0 = Right side only
+            float sideSign = (mode < 0.0) ? -1.0 : 1.0;
+
+            // Mask interior of card so UI content stays pristine
+            float dBox = 1e4;
+            if (p.y > top - 16.0 && p.y < bot + 16.0) {
+              dBox = sdRoundedBox(rel, halfSize, rad);
+              interiorMask *= smoothstep(-2.4, 1.5, dBox);
+            }
+
+            // Suppress main center stream ONLY inside the card; emerges at full funnel thickness right at bot
+            if (p.y > top - 12.0 && p.y < bot + 16.0) {
+              float enterFade = 1.0 - smoothstep(top - 10.0, top + 5.0, p.y);
+              float exitFade = smoothstep(bot - 3.0, bot + 1.5, p.y);
+              shaftMask *= clamp(enterFade + exitFade, 0.0, 1.0);
+            }
+
+            // Bend incoming center stream gently toward chosen side right before top impact
+            if (p.y > top - 48.0 && p.y < top + 10.0) {
+              float tipIn = smoothstep(top - 46.0, top, p.y) * (1.0 - smoothstep(top + 2.0, top + 9.0, p.y));
+              mainTipShift += sideSign * min(18.0, hw * 0.35) * tipIn * tipIn;
+            }
+
+            // Wide graceful bottom-exit sweep (~60px offset -> center over exitLen ~110px) + concave liquid funnel bell
+            float exitAmp = min(60.0, hw * 0.72) * clamp(exitLen / 110.0, 0.42, 1.0);
+            if (p.y > bot - 10.0 && p.y < bot + exitLen + 6.0) {
+              float dyOut = p.y - bot;
+              float uOut = clamp(dyOut / exitLen, 0.0, 1.0);
+              float curveOut = pow(max(1.0 - uOut, 0.0001), 2.4) * smoothstep(-10.0, 0.0, dyOut);
+              mainTipShift += sideSign * exitAmp * curveOut;
+              if (dyOut >= 0.0 && dyOut < exitLen) {
+                float dCurveDu = -2.4 * pow(max(1.0 - uOut, 0.0001), 1.4);
+                mainSlope += sideSign * exitAmp * dCurveDu / exitLen;
+              }
+              if (dyOut > -6.0 && dyOut < 72.0) {
+                float uFun = clamp(max(dyOut, 0.0) / 68.0, 0.0, 1.0);
+                float fBell = pow(max(1.0 - uFun, 0.0001), 2.75) * smoothstep(-6.0, 0.5, dyOut);
+                mainFunnelHW = max(mainFunnelHW, 26.0 * fBell);
+                mainFunnelBoost = max(mainFunnelBoost, fBell);
+              }
+            }
+
+            if (p.y < top - 90.0 || p.y > bot + 125.0) {
+              continue;
+            }
+
+            if (dBox == 1e4) {
+              dBox = sdRoundedBox(rel, halfSize, rad);
+            }
+
+            float leadOffset = sideSign * min(18.0, hw * 0.35);
+            float impX = centerX + wave + leadOffset;
+            float impBotX = centerX + wave + sideSign * exitAmp;
+
+            // 1. TOP-CENTER IMPACT SPLASH + BOTTOM CURVE EMERGENCE MENISCUS
+            if (p.y > top - 78.0 && p.y < top + 44.0) {
+              float topCull = smoothstep(top - 74.0, top - 8.0, p.y) * (1.0 - smoothstep(top + 14.0, top + 40.0, p.y));
+              float dyTop = p.y - top;
+              float dxImp = (p.x - impX) * sideSign;
+
+              float jetArc = top - 14.0 * sin(clamp(dxImp / 56.0, 0.0, 1.0) * PI) + 0.0055 * dxImp * dxImp;
+              float sprayNoise = fbm(vec2(dxImp * 0.052 - uTime * 0.48, dyTop * 0.062 + uTime * 0.38 + seed));
+
+              float dImpCore = length(vec2((p.x - impX) * 0.55, dyTop + 2.0));
+              splashGlow += exp(-dImpCore / 18.0) * (0.68 + 0.40 * pulseMix) * topCull;
+
+              if (dxImp > -14.0 && dxImp < 90.0) {
+                float dJet = abs(p.y - jetArc) + max(0.0, dxImp - 58.0) * 0.45;
+                spillVapor += exp(-dJet / 14.0) * pow(max(sprayNoise, 0.0001), 1.65) * 0.78 * topCull;
+              }
+
+              float shoulderX = c.x + sideSign * (hw + 6.0);
+              float dSh = length(vec2((p.x - shoulderX) * 0.65, p.y - (top + 12.0)));
+              spillVapor += exp(-dSh / 18.0) * sprayNoise * 0.52 * topCull;
+            }
+
+            // Soft glow meniscus right where underside film turns down into the main curved exit
+            if (p.y > bot - 12.0 && p.y < bot + 56.0) {
+              float dyBot = p.y - bot;
+              float botVis = smoothstep(-6.0, 4.0, dyBot) * (1.0 - smoothstep(14.0, 52.0, dyBot));
+              float dOutCore = length(vec2((p.x - impBotX) * 0.58, dyBot - 3.0));
+              splashGlow += exp(-dOutCore / 13.0) * (0.50 + 0.30 * pulseMix) * botVis;
+            }
+
+            // 2. SINGLE-SIDE FLANK RUN-OFF -> VERY THIN UNDERSIDE WRAP TO CURVED EXIT POINT
+            float flankSpan = max((bot - rad) - top, 1.0);
+            float flankT = clamp((p.y - top) / flankSpan, 0.0, 1.0);
+
+            float flowY = worldY - uTime * 34.0 + seed * 31.0;
+            float lump = fbm(vec2(sideSign * 3.7 + 5.0, flowY * 0.015));
+            float bolus = smoothstep(0.20, 0.82, lump);
+            float wActive = 0.72 + 0.42 * bolus;
+
+            float ripSeed = sideSign * 3.3 + seed * 1.9;
+            float ripWrap = fbm(vec2(ripSeed, min(p.y, bot) * 0.022 - uTime * 0.52));
+            float peelRamp = smoothstep(0.0, 0.28, flankT);
+            float shiftSide = 2.2 + 4.4 * flankT + (ripWrap - 0.35) * 6.5 * peelRamp;
+
+            // Transition smoothly into a tight, whisper-thin underside film around bottom corner
+            float cornerBand = max(rad * 1.35, 16.0);
+            float botWrapT = smoothstep(bot - cornerBand, bot - 0.5, p.y);
+            float inwardFrac = clamp((hw - abs(rel.x)) / max(hw, 1.0), 0.0, 1.0);
+            float underT = botWrapT * clamp(0.42 + 0.58 * inwardFrac, 0.0, 1.0);
+            float shift = mix(shiftSide, 0.75, botWrapT);
+
+            // Clip inner opposite half cleanly at top-impact above center, and curved exit point below center
+            float midSplitX = mix(impX, impBotX, smoothstep(c.y - 18.0, c.y + 18.0, p.y));
+            float clipIn = (sideSign < 0.0) ? max(0.0, p.x - midSplitX) : max(0.0, midSplitX - p.x);
+            float dWrap = length(vec2(dBox - shift, clipIn));
+
+            // Soft medium outer X taper (~42px outside card wall) keeps aura clean with zero box edge
+            float signedLocalX = (p.x - c.x) * sideSign;
+            float auraOuterFade = 1.0 - smoothstep(hw + 22.0, hw + 68.0, signedLocalX);
+
+            float wrapMask = smoothstep(top - 14.0, top - 1.0, p.y)
+                           * (1.0 - smoothstep(bot + 4.0, bot + 16.0, p.y))
+                           * auraOuterFade;
+
+            float wSide = mix(wActive, 0.14, underT);
+            float underAlphaScale = mix(1.0, 0.26, underT) * mix(1.0, 0.55, inwardFrac * botWrapT);
+
+            float onFlatTop = (1.0 - smoothstep(top - 4.0, top + rad + 10.0, p.y)) * smoothstep(28.0, 145.0, abs(p.x - impX));
+            float filTopSide = mix(1.0, 0.38, onFlatTop) * textVeil;
+            float filScale = mix(filTopSide, 0.02, underT);
+
+            float pulseSide = pow(max(0.5 + 0.5 * sin(flowY * 0.018), 0.0001), 5.0);
+            accumFluid += evalFluidBranch(dWrap, wSide, lump, pulseSide, filScale) * wrapMask * underAlphaScale;
+
+            // 3. SOFT MEDIUM SIDE AURA (~38-45px) + DELICATE SPARKLING DROPLET SPECKS (~1.2-1.4px, ~45px drop)
+            if (p.y > top - 10.0 && p.y < bot + 115.0 && signedLocalX > -8.0 && signedLocalX < hw + 95.0) {
+              // Soft medium side-flank mist fading smoothly to 0 by hw+44px (well inside hw+95px cull!)
+              float flankMistNoise = fbm(vec2(dx * 0.030 - sideSign * uTime * 0.16, worldY * 0.022 - uTime * 0.40 + seed));
+              float flankVertFade = smoothstep(top + 6.0, top + 34.0, p.y);
+              float tightSideFade = smoothstep(-2.0, 10.0, signedLocalX - hw) * (1.0 - smoothstep(hw + 14.0, hw + 44.0, signedLocalX));
+              spillVapor += exp(-max(dWrap, 0.0) / 24.0)
+                          * pow(max(flankMistNoise, 0.0001), 1.55) * 0.54 * tightSideFade * flankVertFade * wrapMask;
+
+              // Falling fog wisps beneath the bottom corner & underside
+              float dyFallFog = p.y - (bot - cornerBand * 0.55);
+              if (dyFallFog > -10.0 && dyFallFog < 76.0) {
+                float horizEnv = smoothstep(8.0, hw * 0.75, signedLocalX)
+                               * (1.0 - smoothstep(hw + 6.0, hw + 42.0, signedLocalX));
+                float vertEnv = smoothstep(-8.0, 12.0, dyFallFog)
+                              * exp(-max(dyFallFog, 0.0) / 30.0)
+                              * (1.0 - smoothstep(38.0, 68.0, dyFallFog));
+                float fogCurl1 = fbm(vec2(p.x * 0.040 - sideSign * uTime * 0.08, p.y * 0.020 - uTime * 0.22 + seed));
+                float fogCurl2 = fbm(vec2(p.x * 0.072 + seed * 2.1, p.y * 0.036 - uTime * 0.30));
+                float curtain = pow(max(fogCurl1 * 0.68 + fogCurl2 * 0.32, 0.0001), 1.42);
+                spillVapor += curtain * horizEnv * vertEnv * 0.80;
+              }
+
+              // Delicate sparkling droplet specks dropping ~45px under corner & underside
+              if (p.y > bot - cornerBand && p.y < bot + 60.0) {
+                float dL0 = evalDropletLayer(p, c, hw, bot, rad, sideSign, seed, vec2(21.0, 34.0), 16.0, 1.48, 3.1);
+                float dL1 = evalDropletLayer(p, c, hw, bot, rad, sideSign, seed, vec2(14.0, 24.0), 12.0, 1.08, 9.7);
+                float drops = clamp(dL0 * 0.78 + dL1 * 0.58, 0.0, 0.95);
+                accumFluid += vec4(drops * 0.34 * textVeil, drops * 0.72, drops * 0.32, drops * 0.10);
+              }
+            }
+          }
+
+          // Main center plasma stream (with uniform perpendicular thickness & concave bottom-exit funnel)
+          float mainPerpScale = 1.0 / sqrt(1.0 + mainSlope * mainSlope);
+          float dMainRaw = abs(dx - (wave + mainTipShift)) * mainPerpScale;
+          float dMain = max(0.0, dMainRaw - mainFunnelHW) / estuarySpread;
+          float mainWidthMod = (0.92 + 0.24 * turbMain + 0.30 * pulse1 + 0.22 * pulse2) * (1.0 + 0.42 * mainFunnelBoost);
+          float mainMask = shaftMask * estuaryFade;
+
+          float mainFil  = exp(-(dMain * dMain) / max(1.2, 5.8 * mainWidthMod)) * (0.74 + 0.58 * pulse1 + 0.48 * pulse2) * textVeil * (1.0 - smoothstep(0.0, 0.45, estuaryT)) * mix(1.0, 0.65, mainFunnelBoost);
+          float mainCore = exp(-dMain / max(1.5, 5.4 * mainWidthMod)) * (0.86 + 0.32 * turbMain) * mix(0.48, 1.0, textVeil) * (1.0 - 0.55 * estuaryT);
+          float mainHalo = exp(-dMain / (17.0 * (0.88 + 0.25 * turbMain))) * 0.54;
+          float mainFog  = exp(-dMain / 46.0) * 0.26;
+
+          vec4 totalFluid = accumFluid + vec4(mainFil, mainCore, mainHalo, mainFog) * mainMask;
+
+          // ====================================================================
+          // SEAMLESS HERO FUNNEL & FOOTER FLARE (ZERO HORIZONTAL DIVIDE)
+          // ====================================================================
+          vec3 cHeroBlue = vec3(0.1451, 0.3882, 0.9216); // #2563EB
+          vec3 cDeepBlue = vec3(0.1137, 0.3059, 0.8471); // #1D4ED8
+          vec3 cSkyCyan  = vec3(0.2196, 0.7412, 0.9725); // #38BDF8
+          vec3 cIceWhite = vec3(0.94, 0.98, 1.0);
+
+          float funnelBody = 0.0;
+          float funnelStreams = 0.0;
+          float funnelGlow = 0.0;
+          vec3 funnelBaseRGB = cHeroBlue;
+
+          // Top Hero Funnel (bridges 44px inside Hero -> curves smoothly into center stream; hits 0 before tF=1)
+          if (p.y >= uTopY - 46.0 && p.y <= uTopY + uTopH) {
+            float tF = clamp((p.y - uTopY) / max(uTopH, 1.0), 0.0, 1.0);
+            float heroOverlapFade = smoothstep(uTopY - 42.0, uTopY - 2.0, p.y);
+            float endFadeF = 1.0 - smoothstep(0.64, 0.96, tF);
+
+            float fCurve = pow(max(1.0 - tF, 0.0001), 3.15);
+            float fFogNoise = fbm(vec2(dx * 0.009, tF * 3.5 - uTime * 0.28));
+            float fRipple = (fFogNoise - 0.5) * 34.0 * sin(PI * tF);
+            float fHW = 4.0 + (uRes.x * 0.54) * fCurve + fRipple;
+            float dF = abs(dx - wave * smoothstep(0.30, 0.95, tF)) - fHW;
+
+            float fFeather = mix(20.0, 48.0, smoothstep(0.0, 0.80, tF)) + 12.0 * fFogNoise * sin(PI * tF);
+            float fBodyRaw = 1.0 - smoothstep(-fFeather * 0.45, fFeather, dF);
+            // Guarantee 100% full-width coverage right at the Hero seam (tF == 0)
+            fBodyRaw = mix(1.0, fBodyRaw, smoothstep(0.0, 0.05, tF));
+            float fBody = fBodyRaw * heroOverlapFade * endFadeF;
+            funnelBody = max(funnelBody, fBody);
+
+            // Match .hero-atmosphere's slight upward darkening inside the 42px overlap
+            float upGrad = clamp((uTopY - p.y) / 110.0, 0.0, 1.0);
+            funnelBaseRGB = mix(cHeroBlue, cDeepBlue, upGrad * 0.65);
+
+            float convX = dx / max(fHW, 12.0);
+            float fStr = pow(max(fbm(vec2(convX * 5.2, tF * 3.0 - uTime * 0.38)), 0.0001), 2.1);
+            funnelStreams = max(funnelStreams, fBody * fStr * smoothstep(0.02, 0.45, tF) * endFadeF);
+            funnelGlow = max(funnelGlow, exp(-max(dF, 0.0) / 42.0) * 0.30 * smoothstep(0.04, 0.45, tF) * endFadeF);
+          }
+
+          // Bottom Footer Flare (hits 0 before tB=1 -> bridges 44px inside Footer; zero horizontal shelf!)
+          if (p.y >= uBotY - uBotH && p.y <= uBotY + 46.0) {
+            float tB = clamp((uBotY - p.y) / max(uBotH, 1.0), 0.0, 1.0);
+            float footOverlapFade = 1.0 - smoothstep(uBotY + 2.0, uBotY + 42.0, p.y);
+            float endFadeB = 1.0 - smoothstep(0.64, 0.96, tB);
+
+            float bCurve = pow(max(1.0 - tB, 0.0001), 3.15);
+            float bFogNoise = fbm(vec2(dx * 0.009, tB * 3.5 + uTime * 0.28));
+            float bRipple = (bFogNoise - 0.5) * 34.0 * sin(PI * tB);
+            float bHW = 4.0 + (uRes.x * 0.54) * bCurve + bRipple;
+            float dB = abs(dx - wave * smoothstep(0.30, 0.95, tB)) - bHW;
+
+            float bFeather = mix(20.0, 48.0, smoothstep(0.0, 0.80, tB)) + 12.0 * bFogNoise * sin(PI * tB);
+            float bBodyRaw = 1.0 - smoothstep(-bFeather * 0.45, bFeather, dB);
+            // Guarantee 100% full-width coverage right at the Footer seam (tB == 0)
+            bBodyRaw = mix(1.0, bBodyRaw, smoothstep(0.0, 0.05, tB));
+            float bBody = bBodyRaw * footOverlapFade * endFadeB;
+
+            if (bBody > funnelBody) {
+              float downGrad = clamp((p.y - uBotY) / 140.0, 0.0, 1.0);
+              funnelBaseRGB = mix(cHeroBlue, cDeepBlue, downGrad * 0.55);
+            }
+            funnelBody = max(funnelBody, bBody);
+
+            float convX = dx / max(bHW, 12.0);
+            float bStr = pow(max(fbm(vec2(convX * 5.2, tB * 3.0 + uTime * 0.38)), 0.0001), 2.1);
+            funnelStreams = max(funnelStreams, bBody * bStr * smoothstep(0.02, 0.45, tB) * endFadeB);
+            funnelGlow = max(funnelGlow, exp(-max(dB, 0.0) / 42.0) * 0.30 * smoothstep(0.04, 0.45, tB) * endFadeB);
+          }
+
+          float fil  = clamp(totalFluid.x, 0.0, 1.6);
+          float cor  = clamp(totalFluid.y, 0.0, 1.5);
+          float halo = clamp(totalFluid.z + spillVapor * 0.85, 0.0, 1.5);
+          float fog  = clamp(totalFluid.w + spillVapor * 0.55, 0.0, 1.2);
+          float spl  = clamp(splashGlow, 0.0, 1.35);
+
+          vec3 outPreRGB;
+          float outAlpha;
+          float bodyA = clamp(funnelBody, 0.0, 1.0);
+
+          if (uIsDark > 0.5) {
+            vec3 fCol = mix(funnelBaseRGB, cSkyCyan, funnelStreams * 0.48);
+            // Exact Porter-Duff (emissive glow OVER funnel body) so bodyA 1->0 across Hero/Footer has 0.000 RGB step
+            vec3 glowPreRGB = (
+                cDeepBlue * (fog + funnelGlow)
+              + mix(cHeroBlue, cSkyCyan, 0.60) * halo
+              + cSkyCyan * (cor * 0.90 + funnelStreams * 0.45)
+              + cIceWhite * (fil * 0.94 + spl * 0.72)
+            ) * interiorMask;
+
+            float glowAlpha = clamp((cor * 0.48 + fil * 0.42 + spl * 0.36 + spillVapor * 0.22) * interiorMask, 0.0, 0.86);
+            outAlpha  = bodyA + glowAlpha * (1.0 - bodyA);
+            outPreRGB = glowPreRGB + fCol * bodyA * (1.0 - glowAlpha);
+          } else {
+            // Light mode: calm, refined pure-blue inner core & soft blue aura (zero white glare on white bg)
+            vec3 cRoyalCore = vec3(0.086, 0.325, 0.886); // #1653E2 rich royal blue core
+            vec3 cAzureBeam = vec3(0.145, 0.455, 0.965); // #2574F6 crisp azure blue
+            vec3 fCol = mix(funnelBaseRGB, cAzureBeam, funnelStreams * 0.20);
+
+            float glowAlpha = clamp((fog * 0.12 + halo * 0.24 + cor * 0.50 + fil * 0.34 + spl * 0.34) * interiorMask, 0.0, 0.74);
+            vec3 streamCol = mix(cHeroBlue, cAzureBeam, clamp(cor * 0.55 + spl * 0.35, 0.0, 1.0));
+            streamCol = mix(streamCol, cRoyalCore, clamp(fil * 0.70, 0.0, 0.80));
+            vec3 glowPreRGB = streamCol * glowAlpha;
+
+            outAlpha  = bodyA + glowAlpha * (1.0 - bodyA);
+            outPreRGB = glowPreRGB + fCol * bodyA * (1.0 - glowAlpha);
+          }
+
+          float canvasEdgeFade = smoothstep(6.0, 32.0, p.y) * (1.0 - smoothstep(uRes.y - 32.0, uRes.y - 6.0, p.y));
+          gl_FragColor = vec4(outPreRGB * canvasEdgeFade, outAlpha * canvasEdgeFade);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error('FluidBeam shader error:', gl.getShaderInfoLog(sh));
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      }
+
+      const vs = compileShader(gl.VERTEX_SHADER, vertSrc);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fragSrc);
+      if (!vs || !fs) return;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error('FluidBeam link error:', gl.getProgramInfoLog(prog));
+        return;
+      }
+      gl.useProgram(prog);
+
+      const quadVerts = new Float32Array(12);
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.DYNAMIC_DRAW);
+
+      const aPosLoc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(aPosLoc);
+      gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const uResLoc       = gl.getUniformLocation(prog, 'uRes');
+      const uScaleLoc     = gl.getUniformLocation(prog, 'uScale');
+      const uTimeLoc      = gl.getUniformLocation(prog, 'uTime');
+      const uScrollVelLoc = gl.getUniformLocation(prog, 'uScrollVel');
+      const uTopYLoc      = gl.getUniformLocation(prog, 'uTopY');
+      const uTopHLoc      = gl.getUniformLocation(prog, 'uTopH');
+      const uBotYLoc      = gl.getUniformLocation(prog, 'uBotY');
+      const uBotHLoc      = gl.getUniformLocation(prog, 'uBotH');
+      const uIsDarkLoc    = gl.getUniformLocation(prog, 'uIsDark');
+      const uObsCountLoc  = gl.getUniformLocation(prog, 'uObsCount');
+      const uObsRectLoc   = gl.getUniformLocation(prog, 'uObsRect[0]');
+      const uObsMetaLoc   = gl.getUniformLocation(prog, 'uObsMeta[0]');
+
+      const obsRectData = new Float32Array(MAX_OBS * 4);
+      const obsMetaData = new Float32Array(MAX_OBS * 4);
+
+      function resizeBeamCanvas() {
+        stageW = Math.max(1, stageEl.clientWidth || window.innerWidth);
+        stageH = Math.max(200, stageEl.offsetHeight || 4000);
+        canvasCssH = stageH + OVERLAP_Y * 2.0;
+
+        const dpr = window.devicePixelRatio || 1;
+        const targetDprX = Math.min(dpr, 1.35, maxGpuDim / stageW);
+        const targetDprY = Math.min(dpr, 1.10, maxGpuDim / canvasCssH);
+
+        const nextW = Math.max(1, Math.round(stageW * targetDprX));
+        const nextH = Math.max(1, Math.round(canvasCssH * targetDprY));
+
+        if (canvas.width !== nextW || canvas.height !== nextH) {
+          canvas.width = nextW;
+          canvas.height = nextH;
+        }
+        scaleX = canvas.width / stageW;
+        scaleY = canvas.height / canvasCssH;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        needsFullPass = true;
+      }
+
+      window.addEventListener('resize', resizeBeamCanvas);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeBeamCanvas());
+        ro.observe(stageEl);
+      }
+      resizeBeamCanvas();
+
+      gl.enable(gl.SCISSOR_TEST);
+      const startTime = performance.now();
+
+      function renderFluidBeam(now) {
+        requestAnimationFrame(renderFluidBeam);
+
+        // Detect layout height changes (e.g. module switcher content change)
+        const liveStageH = stageEl.offsetHeight;
+        if (liveStageH > 0 && Math.abs(liveStageH - stageH) > 1) {
+          resizeBeamCanvas();
+        }
+
+        const curScroll = window.scrollY || 0;
+        const rawVel = curScroll - lastScrollY;
+        lastScrollY = curScroll;
+        smoothScrollVel += (rawVel - smoothScrollVel) * 0.14;
+
+        const stageRect = stageEl.getBoundingClientRect();
+        const viewH = window.innerHeight || 900;
+
+        // Visible vertical band in canvas CSS coordinates [0 .. canvasCssH]
+        const canvasViewportTop = stageRect.top - OVERLAP_Y;
+        const visY0 = -canvasViewportTop;
+        const visY1 = visY0 + viewH;
+
+        let drawY0 = 0;
+        let drawY1 = canvasCssH;
+
+        if (!needsFullPass) {
+          const PAD = 580; // Pre-rendered 580px cushion above & below viewport
+          drawY0 = Math.max(0, visY0 - PAD);
+          drawY1 = Math.min(canvasCssH, visY1 + PAD);
+          if (drawY1 <= 0 || drawY0 >= canvasCssH || drawY1 <= drawY0) {
+            return;
+          }
+        }
+        needsFullPass = false;
+
+        // Scissor to active vertical slice in WebGL bottom-up pixel coordinates
+        const scBot = Math.max(0, Math.floor((canvasCssH - drawY1) * scaleY));
+        const scTop = Math.min(canvas.height, Math.ceil((canvasCssH - drawY0) * scaleY));
+        const scH = Math.max(1, scTop - scBot);
+        gl.scissor(0, scBot, canvas.width, scH);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        // Update vertex quad to rasterize ONLY [drawY0 .. drawY1]
+        const ndcTop = 1.0 - 2.0 * (drawY0 / canvasCssH);
+        const ndcBot = 1.0 - 2.0 * (drawY1 / canvasCssH);
+        quadVerts[0] = -1; quadVerts[1] = ndcBot;
+        quadVerts[2] =  1; quadVerts[3] = ndcBot;
+        quadVerts[4] = -1; quadVerts[5] = ndcTop;
+        quadVerts[6] = -1; quadVerts[7] = ndcTop;
+        quadVerts[8] =  1; quadVerts[9] = ndcBot;
+        quadVerts[10] = 1; quadVerts[11] = ndcTop;
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, quadVerts);
+
+        // Gather all center-straddling DOM obstacles in scroll-invariant stage coordinates
+        const centerX = stageW * 0.5;
+        const straddling = [];
+
+        for (let i = 0; i < obstacleEls.length; i++) {
+          const el = obstacleEls[i];
+          const r = el.getBoundingClientRect();
+          if (r.width < 12 || r.height < 12) continue;
+
+          const localLeft = r.left - stageRect.left;
+          const localRight = r.right - stageRect.left;
+          if (localLeft > centerX - 10 || localRight < centerX + 10) continue;
+
+          const localTop = r.top - stageRect.top + OVERLAP_Y;
+          const localBot = r.bottom - stageRect.top + OVERLAP_Y;
+
+          const kind = el.getAttribute('data-beam-obstacle');
+          const radAttr = parseFloat(el.getAttribute('data-beam-radius') || '20');
+          const mode = kind === 'text' ? 3.0 : 1.0;
+
+          straddling.push({
+            cx: (localLeft + localRight) * 0.5,
+            cy: (localTop + localBot) * 0.5,
+            hw: (localRight - localLeft) * 0.5,
+            hh: (localBot - localTop) * 0.5,
+            top: localTop,
+            bot: localBot,
+            rad: radAttr,
+            mode,
+            seed: elSeeds.get(el) || 1.0
+          });
+        }
+
+        straddling.sort((a, b) => a.top - b.top);
+
+        // Alternate single-side flow (-1.0 Left, +1.0 Right) and clamp exit curve length above close cards
+        let nextSideSign = -1.0;
+        const cardsOnly = straddling.filter((o) => o.mode < 2.5);
+        for (let i = 0; i < cardsOnly.length; i++) {
+          const curr = cardsOnly[i];
+          curr.mode = nextSideSign;
+          nextSideSign = -nextSideSign;
+          let exitLen = 110.0;
+          const next = cardsOnly[i + 1];
+          if (next) {
+            const gapY = next.top - curr.bot;
+            if (gapY > 0 && gapY < 120.0) {
+              exitLen = Math.max(20.0, gapY * 0.76);
+            }
+          }
+          curr.exitLen = exitLen;
+        }
+
+        // Filter to obstacles relevant to [drawY0 .. drawY1] (including +130px bottom sweep & speck zone)
+        const activeObs = [];
+        for (let i = 0; i < straddling.length; i++) {
+          const o = straddling[i];
+          const minReach = o.top - 96.0;
+          const maxReach = (o.mode > 2.5 ? o.bot + 40.0 : o.bot + 130.0);
+          if (maxReach < drawY0 || minReach > drawY1) continue;
+          activeObs.push(o);
+        }
+
+        const count = Math.min(MAX_OBS, activeObs.length);
+        for (let i = 0; i < count; i++) {
+          const o = activeObs[i];
+          const i4 = i * 4;
+          obsRectData[i4]     = o.cx;
+          obsRectData[i4 + 1] = o.cy;
+          obsRectData[i4 + 2] = o.hw;
+          obsRectData[i4 + 3] = o.hh;
+
+          obsMetaData[i4]     = o.rad;
+          obsMetaData[i4 + 1] = o.mode;
+          obsMetaData[i4 + 2] = o.seed;
+          obsMetaData[i4 + 3] = o.exitLen || 110.0;
+        }
+
+        const topH = Math.max(120.0, funnelSpacer.offsetHeight || 200.0);
+        const botH = Math.max(120.0, flareSpacer.offsetHeight || 210.0);
+
+        gl.uniform2f(uResLoc, stageW, canvasCssH);
+        gl.uniform2f(uScaleLoc, scaleX, scaleY);
+        gl.uniform1f(uTimeLoc, (now - startTime) * 0.001);
+        gl.uniform1f(uScrollVelLoc, smoothScrollVel);
+        gl.uniform1f(uTopYLoc, OVERLAP_Y);
+        gl.uniform1f(uTopHLoc, topH);
+        gl.uniform1f(uBotYLoc, canvasCssH - OVERLAP_Y);
+        gl.uniform1f(uBotHLoc, botH);
+        gl.uniform1f(uIsDarkLoc, currentTheme === 'dark' ? 1.0 : 0.0);
+        gl.uniform1i(uObsCountLoc, count);
+        gl.uniform4fv(uObsRectLoc, obsRectData);
+        gl.uniform4fv(uObsMetaLoc, obsMetaData);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+
+      requestAnimationFrame(renderFluidBeam);
+    }
+
+    let pipeFrame = 0;
+    function animatePipeline() {
+      pipeFrame++;
+      renderPipeline(pipeFrame);
+      requestAnimationFrame(animatePipeline);
+    }
+
+    window.onload = function () {
+      try { initParticleLogo(); } catch (err) { console.error(err); }
+      try { initFluidBeam(); } catch (err) { console.error(err); }
+      resizePipeCanvas();
+      initPipeline();
+      onScroll();
+      animatePipeline();
+    };
+  </script>
+</body>
+</html>
