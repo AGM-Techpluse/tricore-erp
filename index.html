@@ -256,17 +256,16 @@
       outline: none;
     }
 
-    /* DOCUMENT-SYNCED WEBGL SDF FLUID PLASMA BEAM CANVAS (ZERO SCROLL LAG) */
+    /* VIEWPORT-FIXED WEBGL LASER-FLOW PLASMA CANVAS (ZERO FULL-PAGE BLIT LAG) */
     .fluid-beam-canvas {
-      position: absolute;
-      top: -190px;
-      bottom: -190px;
-      left: 0;
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: calc(100% + 380px);
+      height: 100%;
       pointer-events: none;
       z-index: 15;
       display: block;
+      contain: strict;
     }
 
     [data-beam-obstacle="card"] {
@@ -274,15 +273,66 @@
       z-index: 10;
     }
 
+    [data-beam-obstacle="card"].reveal {
+      transform: none;
+    }
+
+    /* CURSOR-REVEALED HIDDEN WIREFRAME UI BACKDROP (REACT BITS LASERFLOW STYLE) */
+    .wireframe-reveal-layer {
+      position: absolute;
+      inset: -40px 0 -20px 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+      --mx: 50%;
+      --my: 44%;
+      --cursor-alpha: 0;
+    }
+
+    .wireframe-reveal-plane {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Very faint ambient reveal lit near the laser contact & spill zone */
+    .wireframe-ambient {
+      opacity: 0.16;
+      -webkit-mask-image: radial-gradient(ellipse 520px 260px at 50% var(--ambient-y, 44%), rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.34) 44%, transparent 80%);
+      mask-image: radial-gradient(ellipse 520px 260px at 50% var(--ambient-y, 44%), rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.34) 44%, transparent 80%);
+    }
+
+    /* Subtle interactive cursor spotlight revealing compact hidden wireframe UI */
+    .wireframe-cursor {
+      opacity: calc(var(--cursor-alpha) * 0.42);
+      transition: opacity 0.35s ease;
+      -webkit-mask-image: radial-gradient(circle 225px at var(--mx) var(--my), rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 44%, rgba(0, 0, 0, 0.08) 72%, transparent 100%);
+      mask-image: radial-gradient(circle 225px at var(--mx) var(--my), rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 44%, rgba(0, 0, 0, 0.08) 72%, transparent 100%);
+      will-change: opacity;
+    }
+
+    .wireframe-svg {
+      width: 100%;
+      height: 100%;
+      color: rgba(125, 211, 252, 0.44);
+    }
+
+    html[data-theme="light"] .wireframe-ambient {
+      opacity: 0.12;
+    }
+
+    html[data-theme="light"] .wireframe-svg {
+      color: rgba(37, 99, 235, 0.28);
+    }
+
     /* ==========================================================================
        5. CARDS, BENTO SURFACES, DOCK & FROSTED GLASSMORPHIC FOLDER
        ========================================================================== */
     .surface-card {
-      background: var(--bg-card);
+      background: var(--bg-card-solid);
       border: 1px solid var(--border-hairline);
       box-shadow: var(--shadow-card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
     }
 
     .bento-card {
@@ -900,7 +950,140 @@
          SECTION 6: INTERACTIVE MODULE SUITE DOCK & LIVE WORKSPACE PREVIEW
          ====================================================================== -->
     <section id="modules" class="relative py-24 sm:py-32">
-      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- Hidden Wireframe UI Blueprint Layer (Compact ~38% Smaller Scale, Subtle Cursor Spotlight) -->
+      <div id="wireframeRevealLayer" class="wireframe-reveal-layer" aria-hidden="true">
+        <div class="wireframe-reveal-plane wireframe-ambient">
+          <svg class="wireframe-svg" viewBox="0 0 2320 1320" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="wfDotGridA" width="22" height="22" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.25" fill="currentColor" fill-opacity="0.32"/>
+              </pattern>
+              <pattern id="wfMajorGridA" width="110" height="110" patternUnits="userSpaceOnUse">
+                <path d="M 110 0 L 0 0 0 110" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.12"/>
+              </pattern>
+            </defs>
+            <rect width="2320" height="1320" fill="url(#wfDotGridA)"/>
+            <rect width="2320" height="1320" fill="url(#wfMajorGridA)"/>
+            <!-- Compact Left Wireframe Micro-UI Cluster -->
+            <g stroke="currentColor" stroke-width="1.25" stroke-opacity="0.44">
+              <rect x="64" y="190" width="270" height="175" rx="18" fill="currentColor" fill-opacity="0.025"/>
+              <rect x="86" y="214" width="96" height="9" rx="4.5" fill="currentColor" fill-opacity="0.18" stroke="none"/>
+              <rect x="272" y="210" width="42" height="19" rx="9.5"/>
+              <circle cx="304" cy="219.5" r="5.5" fill="currentColor" fill-opacity="0.45"/>
+              <path d="M86 322 L124 304 L162 312 L202 276 L242 290 L282 252 L314 262" stroke-width="1.6" stroke-opacity="0.65"/>
+              <circle cx="202" cy="276" r="3.5" fill="currentColor"/><circle cx="282" cy="252" r="3.5" fill="currentColor"/>
+              <rect x="64" y="388" width="126" height="106" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <rect x="84" y="410" width="40" height="40" rx="11"/><circle cx="104" cy="430" r="9"/>
+              <rect x="84" y="462" width="68" height="7" rx="3.5" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+              <rect x="208" y="388" width="126" height="106" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <rect x="228" y="412" width="84" height="13" rx="6.5"/>
+              <rect x="228" y="436" width="58" height="9" rx="4.5" fill="currentColor" fill-opacity="0.14" stroke="none"/>
+              <rect x="358" y="220" width="210" height="118" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <path d="M380 306 L418 286 L456 294 L498 262 L546 272" stroke-width="1.5"/>
+              <circle cx="498" cy="262" r="3.5" fill="currentColor"/>
+              <rect x="358" y="358" width="210" height="110" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <rect x="380" y="382" width="164" height="18" rx="7"/>
+              <rect x="380" y="412" width="124" height="18" rx="7"/>
+            </g>
+            <!-- Compact Right Wireframe Micro-UI Cluster -->
+            <g stroke="currentColor" stroke-width="1.25" stroke-opacity="0.46">
+              <rect x="1975" y="180" width="280" height="182" rx="18" fill="currentColor" fill-opacity="0.025"/>
+              <rect x="1998" y="204" width="88" height="9" rx="4.5" fill="currentColor" fill-opacity="0.2" stroke="none"/>
+              <rect x="2190" y="200" width="44" height="20" rx="10"/>
+              <circle cx="2224" cy="210" r="5.5" fill="currentColor" fill-opacity="0.5"/>
+              <path d="M1998 318 L2038 302 L2076 310 L2118 274 L2158 294 L2198 248 L2234 262" stroke-width="1.6" stroke-opacity="0.68"/>
+              <circle cx="2118" cy="274" r="3.5" fill="currentColor"/><circle cx="2198" cy="248" r="3.5" fill="currentColor"/>
+              <rect x="1975" y="384" width="132" height="104" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <rect x="1996" y="406" width="42" height="42" rx="11"/><circle cx="2017" cy="427" r="9.5"/><circle cx="2017" cy="427" r="3.5" fill="currentColor"/>
+              <rect x="2123" y="384" width="132" height="104" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <rect x="2144" y="406" width="88" height="21" rx="10.5"/><circle cx="2220" cy="416.5" r="6" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="2144" y="440" width="88" height="21" rx="10.5"/><circle cx="2156" cy="450.5" r="6"/>
+              <rect x="1748" y="218" width="206" height="114" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <path d="M1770 302 L1806 290 L1844 266 L1882 276 L1930 246" stroke-width="1.5"/>
+              <circle cx="1930" cy="246" r="3.5" fill="currentColor"/>
+              <rect x="1748" y="352" width="206" height="112" rx="16" fill="currentColor" fill-opacity="0.02"/>
+              <rect x="1770" y="378" width="160" height="18" rx="7"/>
+              <rect x="1770" y="408" width="118" height="18" rx="7"/>
+            </g>
+            <!-- Subtle Upper Center Flanking Micro-Cards -->
+            <g stroke="currentColor" stroke-width="1.15" stroke-opacity="0.34">
+              <rect x="650" y="280" width="190" height="96" rx="15" fill="currentColor" fill-opacity="0.018"/>
+              <path d="M670 348 L702 332 L736 340 L772 312 L818 320" stroke-width="1.4"/>
+              <rect x="1480" y="280" width="190" height="96" rx="15" fill="currentColor" fill-opacity="0.018"/>
+              <path d="M1500 350 L1534 340 L1568 318 L1606 328 L1648 298" stroke-width="1.4"/>
+            </g>
+          </svg>
+        </div>
+        <div id="wireframeCursorPlane" class="wireframe-reveal-plane wireframe-cursor">
+          <svg class="wireframe-svg" viewBox="0 0 2320 1320" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="wfDotGridB" width="18" height="18" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.3" fill="currentColor" fill-opacity="0.46"/>
+              </pattern>
+              <pattern id="wfMajorGridB" width="108" height="108" patternUnits="userSpaceOnUse">
+                <path d="M 108 0 L 0 0 0 108" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.18"/>
+              </pattern>
+            </defs>
+            <rect width="2320" height="1320" fill="url(#wfDotGridB)"/>
+            <rect width="2320" height="1320" fill="url(#wfMajorGridB)"/>
+            <!-- Compact Subtle Wireframe Micro-UI Revealed Under Cursor -->
+            <g stroke="currentColor" stroke-width="1.35" stroke-opacity="0.62">
+              <!-- Left Wing -->
+              <rect x="64" y="190" width="270" height="175" rx="18" fill="currentColor" fill-opacity="0.04"/>
+              <rect x="86" y="214" width="96" height="9" rx="4.5" fill="currentColor" fill-opacity="0.26" stroke="none"/>
+              <rect x="272" y="210" width="42" height="19" rx="9.5"/>
+              <circle cx="304" cy="219.5" r="5.5" fill="currentColor" fill-opacity="0.65"/>
+              <path d="M86 322 L124 304 L162 312 L202 276 L242 290 L282 252 L314 262" stroke-width="1.7"/>
+              <circle cx="202" cy="276" r="3.8" fill="currentColor"/><circle cx="282" cy="252" r="3.8" fill="currentColor"/>
+              <rect x="64" y="388" width="126" height="106" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <rect x="84" y="410" width="40" height="40" rx="11"/><circle cx="104" cy="430" r="9"/>
+              <rect x="208" y="388" width="126" height="106" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <rect x="228" y="412" width="84" height="13" rx="6.5"/>
+              <rect x="64" y="514" width="270" height="114" rx="16" fill="currentColor" fill-opacity="0.03"/>
+              <rect x="86" y="538" width="128" height="9" rx="4.5" fill="currentColor" fill-opacity="0.22" stroke="none"/>
+              <rect x="86" y="562" width="224" height="18" rx="7"/>
+              <rect x="86" y="592" width="172" height="18" rx="7"/>
+              <rect x="358" y="220" width="210" height="118" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <path d="M380 306 L418 286 L456 294 L498 262 L546 272" stroke-width="1.6"/>
+              <circle cx="498" cy="262" r="3.5" fill="currentColor"/>
+              <rect x="358" y="358" width="210" height="110" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <rect x="380" y="382" width="164" height="18" rx="7"/>
+              <rect x="380" y="412" width="124" height="18" rx="7"/>
+              <!-- Right Wing -->
+              <rect x="1975" y="180" width="280" height="182" rx="18" fill="currentColor" fill-opacity="0.04"/>
+              <rect x="1998" y="204" width="88" height="9" rx="4.5" fill="currentColor" fill-opacity="0.26" stroke="none"/>
+              <rect x="2190" y="200" width="44" height="20" rx="10"/>
+              <circle cx="2224" cy="210" r="5.5" fill="currentColor" fill-opacity="0.68"/>
+              <path d="M1998 318 L2038 302 L2076 310 L2118 274 L2158 294 L2198 248 L2234 262" stroke-width="1.75"/>
+              <circle cx="2118" cy="274" r="3.8" fill="currentColor"/><circle cx="2198" cy="248" r="4" fill="currentColor"/>
+              <rect x="1975" y="384" width="132" height="104" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <rect x="1996" y="406" width="42" height="42" rx="11"/><circle cx="2017" cy="427" r="9.5"/><circle cx="2017" cy="427" r="3.8" fill="currentColor"/>
+              <rect x="2123" y="384" width="132" height="104" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <rect x="2144" y="406" width="88" height="21" rx="10.5"/><circle cx="2220" cy="416.5" r="6" fill="currentColor" fill-opacity="0.65"/>
+              <rect x="2144" y="440" width="88" height="21" rx="10.5"/><circle cx="2156" cy="450.5" r="6"/>
+              <rect x="1975" y="508" width="280" height="118" rx="16" fill="currentColor" fill-opacity="0.03"/>
+              <rect x="1998" y="532" width="118" height="9" rx="4.5" fill="currentColor" fill-opacity="0.22" stroke="none"/>
+              <rect x="1998" y="556" width="234" height="18" rx="7"/>
+              <rect x="1998" y="586" width="184" height="18" rx="7"/>
+              <rect x="1748" y="218" width="206" height="114" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <path d="M1770 302 L1806 290 L1844 266 L1882 276 L1930 246" stroke-width="1.6"/>
+              <circle cx="1930" cy="246" r="3.5" fill="currentColor"/>
+              <rect x="1748" y="352" width="206" height="112" rx="16" fill="currentColor" fill-opacity="0.035"/>
+              <rect x="1770" y="378" width="160" height="18" rx="7"/>
+              <rect x="1770" y="408" width="118" height="18" rx="7"/>
+              <!-- Upper Flanking Micro-Cards -->
+              <rect x="650" y="280" width="190" height="96" rx="15" fill="currentColor" fill-opacity="0.03"/>
+              <path d="M670 348 L702 332 L736 340 L772 312 L818 320" stroke-width="1.5"/>
+              <circle cx="772" cy="312" r="3.2" fill="currentColor"/>
+              <rect x="1480" y="280" width="190" height="96" rx="15" fill="currentColor" fill-opacity="0.03"/>
+              <path d="M1500 350 L1534 340 L1568 318 L1606 328 L1648 298" stroke-width="1.5"/>
+              <circle cx="1648" cy="298" r="3.2" fill="currentColor"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 relative">
         <div data-beam-obstacle="text" class="relative z-20 text-center max-w-xl mx-auto mb-12 reveal">
           <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight">TriCore Modules</h2>
           <p class="mt-3.5 text-base text-[var(--text-secondary)]">
@@ -1389,7 +1572,10 @@
       htmlEl.classList.toggle('dark', theme === 'dark');
       iconSun.classList.toggle('hidden', theme !== 'dark');
       iconMoon.classList.toggle('hidden', theme === 'dark');
-      updateHeaderState();
+      updateHeaderState(true);
+      if (typeof window.__rebuildPipelineCache === 'function') {
+        window.__rebuildPipelineCache();
+      }
       if (typeof window.__requestFluidBeamFullPass === 'function') {
         window.__requestFluidBeamFullPass();
       }
@@ -1411,8 +1597,13 @@
     themeToggle.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
     mobileMenuBtn.addEventListener('click', () => setMobileMenuState(mobileMenu.classList.contains('hidden')));
 
-    function updateHeaderState() {
+    let lastHeaderScrolled = null;
+    let lastHeaderTheme = null;
+    function updateHeaderState(force = false) {
       const scrolled = window.scrollY > 40;
+      if (!force && scrolled === lastHeaderScrolled && currentTheme === lastHeaderTheme) return;
+      lastHeaderScrolled = scrolled;
+      lastHeaderTheme = currentTheme;
       if (scrolled) {
         siteHeader.classList.remove('over-hero');
         siteHeader.classList.add('scrolled');
@@ -1591,8 +1782,8 @@
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
       camera.position.set(0, 0, 6.0);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(width, height);
       renderer.setClearColor(0x000000, 0);
       container.appendChild(renderer.domElement);
@@ -1616,7 +1807,7 @@
       }
 
       const isMobile = window.innerWidth < 768;
-      const particleCount = isMobile ? 3500 : 7500;
+      const particleCount = isMobile ? 2600 : 5000;
       const positions = new Float32Array(particleCount * 3);
       const basePositions = new Float32Array(particleCount * 3);
       const velocities = new Float32Array(particleCount * 3);
@@ -1729,16 +1920,28 @@
         renderer.setSize(w, h);
       });
 
+      let heroRafId = 0;
+      function startHeroLoop() {
+        if (!heroRafId && particleState.isVisible && !document.hidden) {
+          heroRafId = requestAnimationFrame(animateHero);
+        }
+      }
+
       new IntersectionObserver((entries) => {
         particleState.isVisible = entries[0].isIntersecting;
-      }, { threshold: 0.05 }).observe(container);
+        if (particleState.isVisible) startHeroLoop();
+      }, { threshold: 0.02 }).observe(container);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && particleState.isVisible) startHeroLoop();
+      });
 
       const clock = new THREE.Clock();
       const springStiffness = 0.068, damping = 0.84;
 
       function animateHero() {
-        requestAnimationFrame(animateHero);
-        if (!particleState.isVisible) return;
+        heroRafId = 0;
+        if (!particleState.isVisible || document.hidden) return;
         const elapsed = clock.getElapsedTime();
         logoGroup.rotation.y += ((isPointerOver ? targetRotY : Math.sin(elapsed * 0.55) * 0.12) - logoGroup.rotation.y) * 0.06;
         logoGroup.rotation.x += ((isPointerOver ? targetRotX : Math.cos(elapsed * 0.42) * 0.06) - logoGroup.rotation.x) * 0.06;
@@ -1756,6 +1959,7 @@
         const repRadius = particleState.repulsionRadius;
         const repRadiusSq = repRadius * repRadius;
         const repStrength = particleState.repulsionStrength;
+        const lpx = localPointer.x, lpy = localPointer.y, lpz = localPointer.z;
 
         for (let i = 0; i < particleCount; i++) {
           const i3 = i * 3;
@@ -1763,14 +1967,15 @@
           let vx = velocities[i3], vy = velocities[i3 + 1], vz = velocities[i3 + 2];
 
           if (isPointerOver) {
-            const dx = px - localPointer.x, dy = py - localPointer.y, dz = pz - localPointer.z;
+            const dx = px - lpx, dy = py - lpy, dz = pz - lpz;
             const distSq = dx * dx + dy * dy + dz * dz;
             if (distSq < repRadiusSq && distSq > 0.0001) {
               const dist = Math.sqrt(distSq);
+              const invDist = 1 / dist;
               const force = (1 - dist / repRadius) * repStrength;
-              vx += (dx / dist) * force;
-              vy += (dy / dist) * force;
-              vz += (dz / dist) * force + force * 0.35;
+              vx += dx * invDist * force;
+              vy += dy * invDist * force;
+              vz += dz * invDist * force + force * 0.35;
             }
           }
 
@@ -1785,17 +1990,21 @@
         }
         posAttr.needsUpdate = true;
         renderer.render(scene, camera);
+        heroRafId = requestAnimationFrame(animateHero);
       }
-      animateHero();
+      startHeroLoop();
     }
 
     /* ------------------------------------------------------------------------
        4. SECTION 5: DEPTH-SHADED PORTRAIT DOCUMENT FUNNEL -> 3-LANE CORE PIPELINE
+          (OFFSCREEN STATIC LAYER + SPRITE CACHE + VIEWPORT VISIBILITY PAUSE)
        ------------------------------------------------------------------------ */
     const pipeCanvas = document.getElementById('pipelineCanvas');
-    const pipeCtx = pipeCanvas.getContext('2d');
+    const pipeCtx = pipeCanvas.getContext('2d', { alpha: true });
     const pipeStage = document.getElementById('pipelineStage');
-    let pipeW = 1100, pipeH = 440, pipeDpr = Math.min(window.devicePixelRatio || 1, 2);
+    let pipeW = 1100, pipeH = 440, pipeDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let pipeVisible = false;
+    let pipeRafId = 0;
 
     const laneMeta = [
       { lane: 0, label: 'Workforce DB', accent: '#38BDF8', pulse: 0 },
@@ -1807,64 +2016,13 @@
     const trailPulses = [];
     let coreRipple = 0;
 
-    function spawnDocParticle(randomProgress) {
-      const depth = 0.18 + Math.random() * 0.82; // 0.18 far background -> 1.0 crisp foreground
-      return {
-        progress: randomProgress ? Math.random() : -0.08 - Math.random() * 0.12,
-        speed: (0.0022 + Math.random() * 0.0018) * (0.72 + depth * 0.45),
-        depth,
-        laneOffset: (Math.random() * 2 - 1), // -1 to 1 normalized vertical spawn
-        wobbleAmp: 12 + Math.random() * 18,
-        wobbleFreq: 0.018 + Math.random() * 0.018,
-        phase: Math.random() * Math.PI * 2,
-        baseTilt: (Math.random() - 0.5) * 0.92, // up to ±26 deg
-      };
-    }
-
-    function spawnTrailPulse(laneIdx, startT) {
-      const meta = laneMeta[laneIdx];
-      trailPulses.push({
-        t: typeof startT === 'number' ? startT : 0,
-        speed: 0.0072 + Math.random() * 0.0025,
-        lane: laneIdx,
-        accent: meta.accent,
-      });
-    }
-
-    function evalDivergeTrailPoint(t, startX, splitX, endX, cy, targetY) {
-      const totalSpan = Math.max(1, endX - startX);
-      const splitFrac = (splitX - startX) / totalSpan;
-      if (t <= splitFrac) {
-        const u = t / Math.max(0.001, splitFrac);
-        return { x: startX + (splitX - startX) * u, y: cy };
-      }
-      const u = Math.max(0, Math.min(1, (t - splitFrac) / Math.max(0.001, 1 - splitFrac)));
-      const bSpan = endX - splitX;
-      const cp1x = splitX + bSpan * 0.44;
-      const cp2x = splitX + bSpan * 0.46;
-      const omt = 1 - u;
-      const omt2 = omt * omt;
-      const u2 = u * u;
-      const x = omt2 * omt * splitX + 3 * omt2 * u * cp1x + 3 * omt * u2 * cp2x + u2 * u * endX;
-      const y = omt2 * omt * cy + 3 * omt2 * u * cy + 3 * omt * u2 * targetY + u2 * u * targetY;
-      return { x, y };
-    }
-
-    function initPipeline() {
-      docParticles.length = 0;
-      trailPulses.length = 0;
-      for (let i = 0; i < 34; i++) docParticles.push(spawnDocParticle(true));
-      for (let l = 0; l < 3; l++) spawnTrailPulse(l, l * 0.28);
-    }
-
-    function resizePipeCanvas() {
-      const rect = pipeStage.getBoundingClientRect();
-      pipeW = Math.max(320, rect.width);
-      pipeH = Math.max(380, rect.height);
-      pipeCanvas.width = pipeW * pipeDpr;
-      pipeCanvas.height = pipeH * pipeDpr;
-      pipeCtx.setTransform(pipeDpr, 0, 0, pipeDpr, 0, 0);
-    }
+    // Offscreen caches rebuilt ONLY on resize or theme change (zero per-frame shadowBlur/gradient churn)
+    const staticBgCanvas = document.createElement('canvas');
+    const staticBgCtx = staticBgCanvas.getContext('2d');
+    const DOC_DEPTH_BUCKETS = 4;
+    const docSprites = [];
+    const photonSprites = [];
+    const SPRITE_PAD = 16;
 
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -1880,137 +2038,137 @@
       ctx.closePath();
     }
 
-    function drawPortraitDoc(ctx, x, y, scale, tilt, depth, isDark) {
-      const w = 34 * scale;
-      const h = 44 * scale;
-      const fold = 8 * scale;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(tilt);
+    function buildDocSprites() {
+      const isDark = currentTheme === 'dark';
+      docSprites.length = 0;
+      const baseW = 38, baseH = 49, fold = 9;
+      const cw = Math.ceil((baseW + SPRITE_PAD * 2) * pipeDpr);
+      const ch = Math.ceil((baseH + SPRITE_PAD * 2) * pipeDpr);
 
-      // Atmospheric Z-Depth shading: far = dimmer/darker, near = crisp/brighter
-      const alpha = 0.22 + depth * 0.76;
-      ctx.globalAlpha = alpha;
+      for (let b = 0; b < DOC_DEPTH_BUCKETS; b++) {
+        const depth = 0.25 + (b / (DOC_DEPTH_BUCKETS - 1)) * 0.72;
+        const c = document.createElement('canvas');
+        c.width = cw;
+        c.height = ch;
+        const ctx = c.getContext('2d');
+        ctx.scale(pipeDpr, pipeDpr);
+        ctx.translate(baseW / 2 + SPRITE_PAD, baseH / 2 + SPRITE_PAD);
 
-      // Document silhouette with folded top-right corner
-      ctx.beginPath();
-      ctx.moveTo(-w / 2 + 4, -h / 2);
-      ctx.lineTo(w / 2 - fold, -h / 2);
-      ctx.lineTo(w / 2, -h / 2 + fold);
-      ctx.lineTo(w / 2, h / 2 - 4);
-      ctx.quadraticCurveTo(w / 2, h / 2, w / 2 - 4, h / 2);
-      ctx.lineTo(-w / 2 + 4, h / 2);
-      ctx.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - 4);
-      ctx.lineTo(-w / 2, -h / 2 + 4);
-      ctx.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + 4, -h / 2);
-      ctx.closePath();
+        ctx.globalAlpha = 0.24 + depth * 0.74;
 
-      const lum = isDark ? Math.round(32 + depth * 64) : Math.round(218 + depth * 32);
-      ctx.fillStyle = isDark ? `rgb(${lum}, ${lum + 8}, ${lum + 22})` : `rgb(${lum}, ${lum + 3}, ${lum + 8})`;
-      if (depth > 0.65) {
-        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.65)' : 'rgba(15,23,42,0.16)';
-        ctx.shadowBlur = 10 * depth;
+        ctx.beginPath();
+        ctx.moveTo(-baseW / 2 + 4, -baseH / 2);
+        ctx.lineTo(baseW / 2 - fold, -baseH / 2);
+        ctx.lineTo(baseW / 2, -baseH / 2 + fold);
+        ctx.lineTo(baseW / 2, baseH / 2 - 4);
+        ctx.quadraticCurveTo(baseW / 2, baseH / 2, baseW / 2 - 4, baseH / 2);
+        ctx.lineTo(-baseW / 2 + 4, baseH / 2);
+        ctx.quadraticCurveTo(-baseW / 2, baseH / 2, -baseW / 2, baseH / 2 - 4);
+        ctx.lineTo(-baseW / 2, -baseH / 2 + 4);
+        ctx.quadraticCurveTo(-baseW / 2, -baseH / 2, -baseW / 2 + 4, -baseH / 2);
+        ctx.closePath();
+
+        const lum = isDark ? Math.round(32 + depth * 64) : Math.round(218 + depth * 32);
+        ctx.fillStyle = isDark ? `rgb(${lum}, ${lum + 8}, ${lum + 22})` : `rgb(${lum}, ${lum + 3}, ${lum + 8})`;
+        if (depth > 0.62) {
+          ctx.shadowColor = isDark ? 'rgba(0,0,0,0.62)' : 'rgba(15,23,42,0.16)';
+          ctx.shadowBlur = 10 * depth;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = isDark ? `rgba(148,163,184,${0.12 + depth * 0.25})` : `rgba(100,116,139,${0.18 + depth * 0.22})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Fold triangle crease
+        ctx.beginPath();
+        ctx.moveTo(baseW / 2 - fold, -baseH / 2);
+        ctx.lineTo(baseW / 2 - fold, -baseH / 2 + fold);
+        ctx.lineTo(baseW / 2, -baseH / 2 + fold);
+        ctx.closePath();
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)';
+        ctx.fill();
+
+        // Mini avatar/icon box + 3 skeleton lines
+        ctx.fillStyle = isDark ? 'rgba(15,23,42,0.55)' : 'rgba(100,116,139,0.28)';
+        drawRoundRect(ctx, -baseW / 2 + 5.5, -baseH / 2 + 6.5, 11, 11, 2.8);
+        ctx.fill();
+
+        ctx.fillStyle = isDark ? 'rgba(15,23,42,0.48)' : 'rgba(100,116,139,0.24)';
+        drawRoundRect(ctx, -baseW / 2 + 5.5, -baseH / 2 + 23, baseW - 11, 3.2, 1.5);
+        ctx.fill();
+        drawRoundRect(ctx, -baseW / 2 + 5.5, -baseH / 2 + 30.5, (baseW - 11) * 0.78, 3.2, 1.5);
+        ctx.fill();
+        drawRoundRect(ctx, -baseW / 2 + 5.5, -baseH / 2 + 38, (baseW - 11) * 0.56, 3.2, 1.5);
+        ctx.fill();
+
+        docSprites.push({ canvas: c, cssW: baseW + SPRITE_PAD * 2, cssH: baseH + SPRITE_PAD * 2 });
       }
-      ctx.fill();
-      ctx.shadowBlur = 0;
 
-      ctx.strokeStyle = isDark ? `rgba(148,163,184,${0.12 + depth * 0.25})` : `rgba(100,116,139,${0.18 + depth * 0.22})`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Fold triangle crease
-      ctx.beginPath();
-      ctx.moveTo(w / 2 - fold, -h / 2);
-      ctx.lineTo(w / 2 - fold, -h / 2 + fold);
-      ctx.lineTo(w / 2, -h / 2 + fold);
-      ctx.closePath();
-      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)';
-      ctx.fill();
-
-      // Mini avatar/icon box in upper-left + 3 skeleton lines
-      ctx.fillStyle = isDark ? 'rgba(15,23,42,0.55)' : 'rgba(100,116,139,0.28)';
-      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 6 * scale, 10 * scale, 10 * scale, 2.5 * scale);
-      ctx.fill();
-
-      ctx.fillStyle = isDark ? 'rgba(15,23,42,0.48)' : 'rgba(100,116,139,0.24)';
-      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 21 * scale, w - 10 * scale, 3 * scale, 1.5);
-      ctx.fill();
-      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 28 * scale, (w - 10 * scale) * 0.78, 3 * scale, 1.5);
-      ctx.fill();
-      drawRoundRect(ctx, -w / 2 + 5 * scale, -h / 2 + 35 * scale, (w - 10 * scale) * 0.56, 3 * scale, 1.5);
-      ctx.fill();
-
-      ctx.restore();
+      // Pre-bake soft radial photon sprites (replaces expensive per-frame shadowBlur = 14)
+      photonSprites.length = 0;
+      const pSize = 36;
+      for (let i = 0; i < laneMeta.length; i++) {
+        const pc = document.createElement('canvas');
+        pc.width = Math.ceil(pSize * pipeDpr);
+        pc.height = Math.ceil(pSize * pipeDpr);
+        const pctx = pc.getContext('2d');
+        pctx.scale(pipeDpr, pipeDpr);
+        const half = pSize * 0.5;
+        const g = pctx.createRadialGradient(half, half, 0, half, half, half);
+        g.addColorStop(0, isDark ? '#F0F9FF' : laneMeta[i].accent);
+        g.addColorStop(0.22, laneMeta[i].accent);
+        g.addColorStop(0.55, isDark ? 'rgba(56,189,248,0.24)' : 'rgba(37,99,235,0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        pctx.fillStyle = g;
+        pctx.beginPath();
+        pctx.arc(half, half, half, 0, Math.PI * 2);
+        pctx.fill();
+        photonSprites.push({ canvas: pc, size: pSize });
+      }
     }
 
-    function renderPipeline(frame) {
-      pipeCtx.clearRect(0, 0, pipeW, pipeH);
+    function buildStaticPipeBg() {
+      staticBgCanvas.width = Math.max(1, Math.round(pipeW * pipeDpr));
+      staticBgCanvas.height = Math.max(1, Math.round(pipeH * pipeDpr));
+      staticBgCtx.setTransform(pipeDpr, 0, 0, pipeDpr, 0, 0);
+      staticBgCtx.clearRect(0, 0, pipeW, pipeH);
+
+      const ctx = staticBgCtx;
       const isDark = currentTheme === 'dark';
       const cx = pipeW / 2;
       const cy = pipeH / 2;
       const destX = pipeW - (pipeW < 640 ? 54 : 112);
       const laneYs = [pipeH * 0.24, pipeH * 0.5, pipeH * 0.76];
 
-      // 1. Subtle architectural grid fading at edges
-      pipeCtx.save();
-      pipeCtx.strokeStyle = isDark ? 'rgba(255,255,255,0.032)' : 'rgba(15,23,42,0.04)';
-      pipeCtx.lineWidth = 1;
-      for (let gx = 40; gx < pipeW; gx += 64) {
-        pipeCtx.beginPath(); pipeCtx.moveTo(gx, 0); pipeCtx.lineTo(gx, pipeH); pipeCtx.stroke();
-      }
-      for (let gy = 40; gy < pipeH; gy += 64) {
-        pipeCtx.beginPath(); pipeCtx.moveTo(0, gy); pipeCtx.lineTo(pipeW, gy); pipeCtx.stroke();
-      }
-      pipeCtx.restore();
+      // 1. Subtle architectural grid (batched into a single path!)
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.032)' : 'rgba(15,23,42,0.04)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = 40; gx < pipeW; gx += 64) { ctx.moveTo(gx, 0); ctx.lineTo(gx, pipeH); }
+      for (let gy = 40; gy < pipeH; gy += 64) { ctx.moveTo(0, gy); ctx.lineTo(pipeW, gy); }
+      ctx.stroke();
+      ctx.restore();
 
-      // 2. Translucent glowing cyan-blue converging funnel field on the LEFT pulling into center neon gate
-      pipeCtx.save();
-      const funnelGrad = pipeCtx.createLinearGradient(pipeW * 0.08, cy, cx, cy);
+      // 2. Translucent glowing cyan-blue converging funnel field on the LEFT
+      ctx.save();
+      const funnelGrad = ctx.createLinearGradient(pipeW * 0.08, cy, cx, cy);
       funnelGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
       funnelGrad.addColorStop(0.65, isDark ? 'rgba(37, 99, 235, 0.14)' : 'rgba(37, 99, 235, 0.08)');
       funnelGrad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.18)');
-      pipeCtx.fillStyle = funnelGrad;
-      pipeCtx.beginPath();
-      pipeCtx.moveTo(pipeW * 0.05, cy - 165);
-      pipeCtx.quadraticCurveTo(pipeW * 0.34, cy - 120, cx - 10, cy - 22);
-      pipeCtx.lineTo(cx - 10, cy + 22);
-      pipeCtx.quadraticCurveTo(pipeW * 0.34, cy + 120, pipeW * 0.05, cy + 165);
-      pipeCtx.closePath();
-      pipeCtx.fill();
-      pipeCtx.restore();
+      ctx.fillStyle = funnelGrad;
+      ctx.beginPath();
+      ctx.moveTo(pipeW * 0.05, cy - 165);
+      ctx.quadraticCurveTo(pipeW * 0.34, cy - 120, cx - 10, cy - 22);
+      ctx.lineTo(cx - 10, cy + 22);
+      ctx.quadraticCurveTo(pipeW * 0.34, cy + 120, pipeW * 0.05, cy + 165);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
 
-      // 3. Update & depth-sort Left-side portrait document cards (progressive funneling + shrinking wobble)
-      docParticles.sort((a, b) => a.depth - b.depth);
-      const maxSpread = pipeH * 0.41;
-
-      for (let i = 0; i < docParticles.length; i++) {
-        const p = docParticles[i];
-        p.progress += p.speed;
-        if (p.progress >= 1.0) {
-          coreRipple = 1;
-          // Launch a glowing light-trail pulse from the center core icon into one of the 3 paths
-          const laneIdx = Math.floor(Math.random() * 3);
-          const tooClose = trailPulses.some((tp) => tp.lane === laneIdx && tp.t < 0.22);
-          if (!tooClose && trailPulses.length < 12) {
-            spawnTrailPulse(laneIdx, 0);
-          }
-          docParticles[i] = spawnDocParticle(false);
-          continue;
-        }
-        if (p.progress < 0) continue;
-
-        const prog = Math.max(0, Math.min(1, p.progress));
-        const x = pipeW * 0.04 + prog * (cx - pipeW * 0.04 - 14);
-        const spread = maxSpread * Math.pow(1 - prog, 1.55);
-        const wobble = p.wobbleAmp * (1 - prog);
-        const y = cy + p.laneOffset * spread + Math.sin(frame * p.wobbleFreq + p.phase) * wobble;
-        const tilt = p.baseTilt * Math.pow(1 - prog, 1.25);
-        const scale = 0.62 + p.depth * 0.44;
-
-        drawPortraitDoc(pipeCtx, x, y, scale, tilt, p.depth, isDark);
-      }
-
-      // 4. Right-side glowing light-trail tracks starting at one trunk in the core icon and diverging into three
+      // 3. Shared single-point trunk + 3 diverging colored spline traces
       const startX = cx + 8;
       const endX = destX - 31;
       const splitX = startX + Math.min(86, Math.max(28, (endX - startX) * 0.24));
@@ -2018,84 +2176,246 @@
       const cp1x = splitX + branchSpan * 0.44;
       const cp2x = splitX + branchSpan * 0.46;
 
-      // Shared single-point origin trunk leaving #coreLens center
-      pipeCtx.save();
-      const trunkGrad = pipeCtx.createLinearGradient(startX, cy, splitX, cy);
+      ctx.save();
+      const trunkGrad = ctx.createLinearGradient(startX, cy, splitX, cy);
       trunkGrad.addColorStop(0, isDark ? 'rgba(224,242,254,0.95)' : 'rgba(37,99,235,0.85)');
       trunkGrad.addColorStop(1, isDark ? 'rgba(56,189,248,0.85)' : 'rgba(56,189,248,0.75)');
-      pipeCtx.strokeStyle = isDark ? 'rgba(56,189,248,0.22)' : 'rgba(37,99,235,0.14)';
-      pipeCtx.lineWidth = 8;
-      pipeCtx.lineCap = 'round';
-      pipeCtx.beginPath();
-      pipeCtx.moveTo(startX, cy);
-      pipeCtx.lineTo(splitX, cy);
-      pipeCtx.stroke();
+      ctx.strokeStyle = isDark ? 'rgba(56,189,248,0.22)' : 'rgba(37,99,235,0.14)';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(startX, cy); ctx.lineTo(splitX, cy); ctx.stroke();
 
-      pipeCtx.strokeStyle = trunkGrad;
-      pipeCtx.lineWidth = 2.2;
-      pipeCtx.beginPath();
-      pipeCtx.moveTo(startX, cy);
-      pipeCtx.lineTo(splitX, cy);
-      pipeCtx.stroke();
-      pipeCtx.restore();
+      ctx.strokeStyle = trunkGrad;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(startX, cy); ctx.lineTo(splitX, cy); ctx.stroke();
+      ctx.restore();
 
-      // Three diverging colored spline traces from splitX -> department nodes
       for (let i = 0; i < 3; i++) {
         const ny = laneYs[i];
         const accent = laneMeta[i].accent;
-        pipeCtx.save();
-        pipeCtx.lineCap = 'round';
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = isDark ? 0.16 : 0.12;
+        ctx.lineWidth = 7.5;
+        ctx.beginPath(); ctx.moveTo(splitX, cy); ctx.bezierCurveTo(cp1x, cy, cp2x, ny, endX, ny); ctx.stroke();
 
-        // Soft ambient trail aura
-        pipeCtx.strokeStyle = accent;
-        pipeCtx.globalAlpha = isDark ? 0.16 : 0.12;
-        pipeCtx.lineWidth = 7.5;
-        pipeCtx.beginPath();
-        pipeCtx.moveTo(splitX, cy);
-        pipeCtx.bezierCurveTo(cp1x, cy, cp2x, ny, endX, ny);
-        pipeCtx.stroke();
-
-        // Crisp glowing colored line
-        const lineGrad = pipeCtx.createLinearGradient(splitX, cy, endX, ny);
+        const lineGrad = ctx.createLinearGradient(splitX, cy, endX, ny);
         lineGrad.addColorStop(0, isDark ? 'rgba(125,211,252,0.82)' : 'rgba(37,99,235,0.70)');
         lineGrad.addColorStop(0.35, accent);
         lineGrad.addColorStop(1, accent);
-        pipeCtx.globalAlpha = isDark ? 0.78 : 0.65;
-        pipeCtx.strokeStyle = lineGrad;
-        pipeCtx.lineWidth = 1.9;
-        pipeCtx.beginPath();
-        pipeCtx.moveTo(splitX, cy);
-        pipeCtx.bezierCurveTo(cp1x, cy, cp2x, ny, endX, ny);
-        pipeCtx.stroke();
-
-        pipeCtx.restore();
+        ctx.globalAlpha = isDark ? 0.78 : 0.65;
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(splitX, cy); ctx.bezierCurveTo(cp1x, cy, cp2x, ny, endX, ny); ctx.stroke();
+        ctx.restore();
       }
 
-      // Luminous divergence node at the 1 -> 3 split point
-      pipeCtx.save();
-      const splitGlow = pipeCtx.createRadialGradient(splitX, cy, 0, splitX, cy, 11);
+      // Luminous divergence node at splitX
+      ctx.save();
+      const splitGlow = ctx.createRadialGradient(splitX, cy, 0, splitX, cy, 11);
       splitGlow.addColorStop(0, isDark ? 'rgba(224,242,254,0.9)' : 'rgba(37,99,235,0.75)');
       splitGlow.addColorStop(0.45, 'rgba(56,189,248,0.35)');
       splitGlow.addColorStop(1, 'rgba(56,189,248,0)');
-      pipeCtx.fillStyle = splitGlow;
-      pipeCtx.beginPath();
-      pipeCtx.arc(splitX, cy, 11, 0, Math.PI * 2);
-      pipeCtx.fill();
-      pipeCtx.restore();
+      ctx.fillStyle = splitGlow;
+      ctx.beginPath(); ctx.arc(splitX, cy, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
-      // 5. Center core receptor ripple (harmonized with WebGL fluid plasma beam)
-      if (coreRipple > 0.01) {
+      // 4. Right-side 3 Department/Database target nodes (static rings + icons + check badges)
+      for (let i = 0; i < 3; i++) {
+        const node = laneMeta[i];
+        const ny = laneYs[i];
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.16)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(destX, ny, 30, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(destX, ny - 37); ctx.lineTo(destX, ny - 26);
+        ctx.moveTo(destX, ny + 26); ctx.lineTo(destX, ny + 37);
+        ctx.moveTo(destX - 37, ny); ctx.lineTo(destX - 26, ny);
+        ctx.moveTo(destX + 26, ny); ctx.lineTo(destX + 37, ny);
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#0B1024' : '#FFFFFF';
+        ctx.strokeStyle = node.accent;
+        ctx.lineWidth = 1.75;
+        ctx.beginPath(); ctx.arc(destX, ny, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = node.accent;
+        ctx.lineWidth = 1.7;
+        if (i === 0) {
+          ctx.beginPath(); ctx.arc(destX, ny - 3, 4.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(destX, ny + 9, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        } else if (i === 1) {
+          drawRoundRect(ctx, destX - 8, ny - 7, 6.5, 14, 1.5); ctx.stroke();
+          drawRoundRect(ctx, destX + 1.5, ny - 7, 6.5, 9, 1.5); ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(destX, ny - 9); ctx.lineTo(destX + 8, ny - 5); ctx.lineTo(destX + 8, ny + 1);
+          ctx.quadraticCurveTo(destX + 8, ny + 8, destX, ny + 10);
+          ctx.quadraticCurveTo(destX - 8, ny + 8, destX - 8, ny + 1);
+          ctx.lineTo(destX - 8, ny - 5); ctx.closePath(); ctx.stroke();
+        }
+
+        ctx.fillStyle = node.accent;
+        ctx.beginPath(); ctx.arc(destX + 15, ny - 15, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#050814';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(destX + 12.5, ny - 15);
+        ctx.lineTo(destX + 14.3, ny - 13.2);
+        ctx.lineTo(destX + 17.8, ny - 16.8);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    window.__rebuildPipelineCache = function () {
+      buildDocSprites();
+      buildStaticPipeBg();
+      if (!pipeVisible) renderPipeline(pipeFrame);
+    };
+
+    function spawnDocParticle(randomProgress) {
+      const depth = 0.18 + Math.random() * 0.82;
+      const bucket = Math.min(DOC_DEPTH_BUCKETS - 1, Math.floor(((depth - 0.18) / 0.82) * DOC_DEPTH_BUCKETS));
+      return {
+        progress: randomProgress ? Math.random() : -0.08 - Math.random() * 0.12,
+        speed: (0.0022 + Math.random() * 0.0018) * (0.72 + depth * 0.45),
+        depth,
+        bucket,
+        scale: (0.62 + depth * 0.44) * 0.895,
+        laneOffset: (Math.random() * 2 - 1),
+        wobbleAmp: 12 + Math.random() * 18,
+        wobbleFreq: 0.018 + Math.random() * 0.018,
+        phase: Math.random() * Math.PI * 2,
+        baseTilt: (Math.random() - 0.5) * 0.92,
+      };
+    }
+
+    function spawnTrailPulse(laneIdx, startT) {
+      const meta = laneMeta[laneIdx];
+      trailPulses.push({
+        t: typeof startT === 'number' ? startT : 0,
+        speed: 0.0072 + Math.random() * 0.0025,
+        lane: laneIdx,
+        accent: meta.accent,
+      });
+    }
+
+    function evalDivergeTrailPoint(t, startX, splitX, endX, cy, targetY, out) {
+      const totalSpan = Math.max(1, endX - startX);
+      const splitFrac = (splitX - startX) / totalSpan;
+      if (t <= splitFrac) {
+        const u = t / Math.max(0.001, splitFrac);
+        out.x = startX + (splitX - startX) * u;
+        out.y = cy;
+        return out;
+      }
+      const u = Math.max(0, Math.min(1, (t - splitFrac) / Math.max(0.001, 1 - splitFrac)));
+      const bSpan = endX - splitX;
+      const cp1x = splitX + bSpan * 0.44;
+      const cp2x = splitX + bSpan * 0.46;
+      const omt = 1 - u;
+      const omt2 = omt * omt;
+      const u2 = u * u;
+      out.x = omt2 * omt * splitX + 3 * omt2 * u * cp1x + 3 * omt * u2 * cp2x + u2 * u * endX;
+      out.y = omt2 * omt * cy + 3 * omt2 * u * cy + 3 * omt * u2 * targetY + u2 * u * targetY;
+      return out;
+    }
+
+    const _pt0 = { x: 0, y: 0 };
+    const _pt1 = { x: 0, y: 0 };
+
+    function initPipeline() {
+      docParticles.length = 0;
+      trailPulses.length = 0;
+      for (let i = 0; i < 32; i++) docParticles.push(spawnDocParticle(true));
+      docParticles.sort((a, b) => a.depth - b.depth);
+      for (let l = 0; l < 3; l++) spawnTrailPulse(l, l * 0.28);
+      buildDocSprites();
+      buildStaticPipeBg();
+    }
+
+    function resizePipeCanvas() {
+      const rect = pipeStage.getBoundingClientRect();
+      pipeW = Math.max(320, rect.width);
+      pipeH = Math.max(380, rect.height);
+      pipeDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      pipeCanvas.width = Math.round(pipeW * pipeDpr);
+      pipeCanvas.height = Math.round(pipeH * pipeDpr);
+      pipeCtx.setTransform(pipeDpr, 0, 0, pipeDpr, 0, 0);
+      buildDocSprites();
+      buildStaticPipeBg();
+    }
+
+    function renderPipeline(frame) {
+      pipeCtx.clearRect(0, 0, pipeW, pipeH);
+      pipeCtx.drawImage(staticBgCanvas, 0, 0, pipeW, pipeH);
+
+      const isDark = currentTheme === 'dark';
+      const cx = pipeW / 2;
+      const cy = pipeH / 2;
+      const destX = pipeW - (pipeW < 640 ? 54 : 112);
+      const laneYs = [pipeH * 0.24, pipeH * 0.5, pipeH * 0.76];
+      const maxSpread = pipeH * 0.41;
+
+      // 1. Draw depth-sorted portrait doc sprites (fast GPU drawImage, zero per-frame shadowBlur)
+      let needsSort = false;
+      for (let i = 0; i < docParticles.length; i++) {
+        const p = docParticles[i];
+        p.progress += p.speed;
+        if (p.progress >= 1.0) {
+          coreRipple = 1;
+          const laneIdx = Math.floor(Math.random() * 3);
+          const tooClose = trailPulses.some((tp) => tp.lane === laneIdx && tp.t < 0.22);
+          if (!tooClose && trailPulses.length < 10) {
+            spawnTrailPulse(laneIdx, 0);
+          }
+          docParticles[i] = spawnDocParticle(false);
+          needsSort = true;
+          continue;
+        }
+        if (p.progress < 0) continue;
+
+        const prog = p.progress > 1 ? 1 : p.progress;
+        const invProg = 1 - prog;
+        const x = pipeW * 0.04 + prog * (cx - pipeW * 0.04 - 14);
+        const spread = maxSpread * invProg * Math.sqrt(invProg);
+        const wobble = p.wobbleAmp * invProg;
+        const y = cy + p.laneOffset * spread + Math.sin(frame * p.wobbleFreq + p.phase) * wobble;
+        const tilt = p.baseTilt * invProg * Math.pow(invProg, 0.25);
+
+        const sp = docSprites[p.bucket];
+        if (!sp) continue;
+        const dw = sp.cssW * p.scale;
+        const dh = sp.cssH * p.scale;
         pipeCtx.save();
+        pipeCtx.translate(x, y);
+        pipeCtx.rotate(tilt);
+        pipeCtx.drawImage(sp.canvas, -dw * 0.5, -dh * 0.5, dw, dh);
+        pipeCtx.restore();
+      }
+      if (needsSort) docParticles.sort((a, b) => a.depth - b.depth);
+
+      // 2. Center core receptor ripple
+      if (coreRipple > 0.01) {
         pipeCtx.strokeStyle = `rgba(56, 189, 248, ${coreRipple * 0.65})`;
         pipeCtx.lineWidth = 2;
         pipeCtx.beginPath();
         pipeCtx.arc(cx, cy, 42 + (1 - coreRipple) * 38, 0, Math.PI * 2);
         pipeCtx.stroke();
-        pipeCtx.restore();
         coreRipple *= 0.91;
       }
 
-      // 6. Travelling colored glowing energy pulses tracing from core -> 3 diverging database targets
+      // 3. Travelling colored glowing energy pulses (zero allocation + pre-baked photon glow)
+      const startX = cx + 8;
+      const endX = destX - 31;
+      const splitX = startX + Math.min(86, Math.max(28, (endX - startX) * 0.24));
+      const segCount = 7;
+      const tailSpan = 0.16;
+
+      pipeCtx.lineCap = 'round';
       for (let i = trailPulses.length - 1; i >= 0; i--) {
         const tp = trailPulses[i];
         tp.t += tp.speed;
@@ -2106,62 +2426,38 @@
           continue;
         }
 
-        const segCount = 14;
-        const tailSpan = 0.16;
-        pipeCtx.save();
-        pipeCtx.lineCap = 'round';
         for (let s = 0; s < segCount; s++) {
           const f0 = s / segCount;
           const f1 = (s + 1) / segCount;
           const t0 = Math.max(0, tp.t - tailSpan * (1 - f0));
           const t1 = Math.max(0, tp.t - tailSpan * (1 - f1));
-          const p0 = evalDivergeTrailPoint(t0, startX, splitX, endX, cy, targetY);
-          const p1 = evalDivergeTrailPoint(t1, startX, splitX, endX, cy, targetY);
+          evalDivergeTrailPoint(t0, startX, splitX, endX, cy, targetY, _pt0);
+          evalDivergeTrailPoint(t1, startX, splitX, endX, cy, targetY, _pt1);
 
-          // Colored tail smoothly blends out of unified cyan core along the diverging curve
           pipeCtx.strokeStyle = t1 < 0.24 ? '#7DD3FC' : tp.accent;
-          pipeCtx.globalAlpha = Math.pow(f1, 1.8) * (isDark ? 0.92 : 0.78);
-          pipeCtx.lineWidth = 1.5 + 3.2 * f1;
+          pipeCtx.globalAlpha = f1 * f1 * (isDark ? 0.92 : 0.78);
+          pipeCtx.lineWidth = 1.6 + 3.1 * f1;
           pipeCtx.beginPath();
-          pipeCtx.moveTo(p0.x, p0.y);
-          pipeCtx.lineTo(p1.x, p1.y);
+          pipeCtx.moveTo(_pt0.x, _pt0.y);
+          pipeCtx.lineTo(_pt1.x, _pt1.y);
           pipeCtx.stroke();
         }
 
-        // Crisp photon head along the trail
-        const head = evalDivergeTrailPoint(tp.t, startX, splitX, endX, cy, targetY);
-        pipeCtx.shadowColor = tp.accent;
-        pipeCtx.shadowBlur = isDark ? 14 : 8;
-        pipeCtx.fillStyle = isDark ? '#F0F9FF' : tp.accent;
+        // Pre-baked glowing photon head (zero shadowBlur cost!)
         pipeCtx.globalAlpha = 1;
-        pipeCtx.beginPath();
-        pipeCtx.arc(head.x, head.y, 2.8, 0, Math.PI * 2);
-        pipeCtx.fill();
-        pipeCtx.restore();
+        evalDivergeTrailPoint(tp.t, startX, splitX, endX, cy, targetY, _pt0);
+        const ph = photonSprites[tp.lane];
+        if (ph) {
+          pipeCtx.drawImage(ph.canvas, _pt0.x - ph.size * 0.5, _pt0.y - ph.size * 0.5, ph.size, ph.size);
+        }
       }
+      pipeCtx.globalAlpha = 1;
 
-      // 7. Right-side 3 Department/Database target nodes with precision crosshair reticle rings
+      // 4. Dynamic dock pulse rings on the 3 right-side target nodes
       for (let i = 0; i < 3; i++) {
         const node = laneMeta[i];
-        const ny = laneYs[i];
-        pipeCtx.save();
-
-        // Precision crosshair reticle ring
-        pipeCtx.strokeStyle = isDark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.16)';
-        pipeCtx.lineWidth = 1.1;
-        pipeCtx.beginPath();
-        pipeCtx.arc(destX, ny, 30, 0, Math.PI * 2);
-        pipeCtx.stroke();
-        // Crosshair ticks
-        pipeCtx.beginPath();
-        pipeCtx.moveTo(destX, ny - 37); pipeCtx.lineTo(destX, ny - 26);
-        pipeCtx.moveTo(destX, ny + 26); pipeCtx.lineTo(destX, ny + 37);
-        pipeCtx.moveTo(destX - 37, ny); pipeCtx.lineTo(destX - 26, ny);
-        pipeCtx.moveTo(destX + 26, ny); pipeCtx.lineTo(destX + 37, ny);
-        pipeCtx.stroke();
-
-        // Dock pulse glow
         if (node.pulse > 0.01) {
+          const ny = laneYs[i];
           pipeCtx.strokeStyle = node.accent;
           pipeCtx.globalAlpha = node.pulse * 0.85;
           pipeCtx.lineWidth = 2.4;
@@ -2171,48 +2467,24 @@
           pipeCtx.globalAlpha = 1;
           node.pulse *= 0.9;
         }
-
-        // Core node circle
-        pipeCtx.fillStyle = isDark ? '#0B1024' : '#FFFFFF';
-        pipeCtx.strokeStyle = node.accent;
-        pipeCtx.lineWidth = 1.75;
-        pipeCtx.beginPath();
-        pipeCtx.arc(destX, ny, 20, 0, Math.PI * 2);
-        pipeCtx.fill();
-        pipeCtx.stroke();
-
-        // Minimal DB/Dept vector icon
-        pipeCtx.strokeStyle = node.accent;
-        pipeCtx.lineWidth = 1.7;
-        if (i === 0) {
-          pipeCtx.beginPath(); pipeCtx.arc(destX, ny - 3, 4.5, 0, Math.PI * 2); pipeCtx.stroke();
-          pipeCtx.beginPath(); pipeCtx.arc(destX, ny + 9, 8, Math.PI * 1.15, Math.PI * 1.85); pipeCtx.stroke();
-        } else if (i === 1) {
-          drawRoundRect(pipeCtx, destX - 8, ny - 7, 6.5, 14, 1.5); pipeCtx.stroke();
-          drawRoundRect(pipeCtx, destX + 1.5, ny - 7, 6.5, 9, 1.5); pipeCtx.stroke();
-        } else {
-          pipeCtx.beginPath();
-          pipeCtx.moveTo(destX, ny - 9); pipeCtx.lineTo(destX + 8, ny - 5); pipeCtx.lineTo(destX + 8, ny + 1);
-          pipeCtx.quadraticCurveTo(destX + 8, ny + 8, destX, ny + 10);
-          pipeCtx.quadraticCurveTo(destX - 8, ny + 8, destX - 8, ny + 1);
-          pipeCtx.lineTo(destX - 8, ny - 5); pipeCtx.closePath(); pipeCtx.stroke();
-        }
-
-        // Verified mini check badge
-        pipeCtx.fillStyle = node.accent;
-        pipeCtx.beginPath();
-        pipeCtx.arc(destX + 15, ny - 15, 6, 0, Math.PI * 2);
-        pipeCtx.fill();
-        pipeCtx.strokeStyle = '#050814';
-        pipeCtx.lineWidth = 1.6;
-        pipeCtx.beginPath();
-        pipeCtx.moveTo(destX + 12.5, ny - 15);
-        pipeCtx.lineTo(destX + 14.3, ny - 13.2);
-        pipeCtx.lineTo(destX + 17.8, ny - 16.8);
-        pipeCtx.stroke();
-
-        pipeCtx.restore();
       }
+    }
+
+    function startPipelineLoop() {
+      if (!pipeRafId && pipeVisible && !document.hidden) {
+        pipeRafId = requestAnimationFrame(animatePipeline);
+      }
+    }
+
+    if (pipeStage) {
+      new IntersectionObserver((entries) => {
+        pipeVisible = entries[0].isIntersecting;
+        if (pipeVisible) startPipelineLoop();
+      }, { rootMargin: '120px 0px', threshold: 0.01 }).observe(pipeStage);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && pipeVisible) startPipelineLoop();
+      });
     }
 
     /* ------------------------------------------------------------------------
@@ -2351,6 +2623,9 @@
       if (previewLabelEl) {
         previewLabelEl.textContent = `Live Operations Core · ${mod.name}`;
       }
+      if (typeof window.__remeasureFluidBeam === 'function') {
+        requestAnimationFrame(window.__remeasureFluidBeam);
+      }
     }
 
     modulesData.forEach((mod) => {
@@ -2436,64 +2711,69 @@
       const canvas = document.getElementById('fluidBeamCanvas');
       const funnelSpacer = document.getElementById('beamFunnelSpacer');
       const flareSpacer = document.getElementById('beamFlareSpacer');
+      const modulesSectionEl = document.getElementById('modules');
+      const wireframeLayerEl = document.getElementById('wireframeRevealLayer');
+      const workspaceCardEl = document.getElementById('moduleWorkspaceCard');
       if (!stageEl || !canvas || !funnelSpacer || !flareSpacer) return;
 
-      const OVERLAP_Y = 190.0; // Matches CSS top: -190px; bottom: -190px;
-      const MAX_OBS = 20;
+      const OVERLAP_Y = 190.0;
+      const MAX_OBS = 12;
       const obstacleEls = Array.from(document.querySelectorAll('[data-beam-obstacle]'));
 
-      // Stable per-element random seed so each obstacle has its own independent fluid slosh phase
+      // Stable per-element random seed so each obstacle has its own independent fluid phase
       const elSeeds = new Map();
       obstacleEls.forEach((el, idx) => {
         elSeeds.set(el, (idx + 1) * 1.6180339 + ((idx * 7) % 5) * 0.43);
       });
 
+      // Viewport-fixed WebGL with preserveDrawingBuffer: false (eliminates ~38MB full-page backbuffer copies)
       const gl = canvas.getContext('webgl', {
         alpha: true,
         premultipliedAlpha: true,
         antialias: false,
-        preserveDrawingBuffer: true,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: false,
         powerPreference: 'high-performance'
       });
 
-      let stageW = stageEl.clientWidth || window.innerWidth;
+      let viewW = window.innerWidth || 1280;
+      let viewH = window.innerHeight || 800;
+      let stageW = stageEl.clientWidth || viewW;
       let stageH = stageEl.offsetHeight || 4000;
+      let stageLeft = 0;
+      let stageDocTop = 0;
       let canvasCssH = stageH + OVERLAP_Y * 2.0;
+      let topH = 200.0;
+      let botH = 210.0;
       let scaleX = 1.0;
       let scaleY = 1.0;
-      let needsFullPass = true;
-
-      window.__requestFluidBeamFullPass = function () {
-        needsFullPass = true;
-      };
+      let cachedObstacles = [];
+      let beamInRange = true;
+      let beamRafId = 0;
+      let clearedOutside = false;
 
       // 2D Canvas fallback if WebGL is unavailable
       if (!gl) {
         const ctx2d = canvas.getContext('2d');
         function resizeFallback() {
-          stageW = stageEl.clientWidth || window.innerWidth;
-          stageH = stageEl.offsetHeight || 4000;
-          canvasCssH = stageH + OVERLAP_Y * 2.0;
-          canvas.width = stageW;
-          canvas.height = Math.min(8192, Math.round(canvasCssH));
+          viewW = window.innerWidth || 1280;
+          viewH = window.innerHeight || 800;
+          canvas.width = viewW;
+          canvas.height = viewH;
           ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-          const cx = stageW * 0.5;
+          const cx = viewW * 0.5;
           const grad = ctx2d.createLinearGradient(cx - 26, 0, cx + 26, 0);
           grad.addColorStop(0, 'rgba(37,99,235,0)');
           grad.addColorStop(0.5, 'rgba(56,189,248,0.85)');
           grad.addColorStop(1, 'rgba(37,99,235,0)');
           ctx2d.fillStyle = grad;
-          ctx2d.fillRect(cx - 26, OVERLAP_Y * 0.5, 52, canvas.height - OVERLAP_Y);
+          ctx2d.fillRect(cx - 26, 0, 52, viewH);
         }
         window.addEventListener('resize', resizeFallback);
         resizeFallback();
         return;
       }
-
-      const maxRb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
-      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
-      const maxVp = gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [4096, 4096];
-      const maxGpuDim = Math.min(maxRb, maxTex, maxVp[1] || 4096, 12288) - 64;
 
       const vertSrc = `
         attribute vec2 aPos;
@@ -2505,10 +2785,12 @@
       const fragSrc = `
         precision highp float;
 
-        const int MAX_OBS = 20;
+        const int MAX_OBS = 12;
         const float PI = 3.14159265359;
 
-        uniform vec2 uRes;
+        uniform vec2 uViewSize;
+        uniform vec2 uStageSize;
+        uniform vec2 uViewOffset;
         uniform vec2 uScale;
         uniform float uTime;
         uniform float uScrollVel;
@@ -2519,7 +2801,7 @@
         uniform float uIsDark;
         uniform int uObsCount;
         uniform vec4 uObsRect[MAX_OBS]; // cx, cy, hw, hh
-        uniform vec4 uObsMeta[MAX_OBS]; // rad, sideSign, seed, exitLen
+        uniform vec4 uObsMeta[MAX_OBS]; // rad, sideSign/mode, seed, exitLen
 
         float hash21(vec2 p) {
           p = fract(p * vec2(123.34, 456.21));
@@ -2538,11 +2820,10 @@
           );
         }
 
-        float fbm(vec2 p) {
-          float v = 0.0;
-          v += 0.55 * vnoise(p);
-          v += 0.30 * vnoise(p * 2.07 + vec2(17.3, -9.1));
-          v += 0.15 * vnoise(p * 4.13 + vec2(-5.7, 23.4));
+        // Fast 2-octave volumetric fBM (33% fewer texture/hash ops per pixel)
+        float fbm2(vec2 p) {
+          float v = 0.64 * vnoise(p);
+          v += 0.36 * vnoise(p * 2.09 + vec2(17.3, -9.1));
           return v;
         }
 
@@ -2552,87 +2833,57 @@
           return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rr;
         }
 
-        // Accumulate volumetric fluid layers (filament, core, midHalo, outerSmoke) from a stream branch
-        vec4 evalFluidBranch(float dist, float weight, float turb, float pulse, float filamentScale) {
-          float w = max(weight, 0.001);
-          float widthScale = 0.32 + 0.88 * w;
-          float d = max(dist, 0.0);
-          float fil  = exp(-(d * d) / max(0.7, 5.4 * widthScale * widthScale)) * (0.68 + 0.62 * pulse) * smoothstep(0.14, 0.55, w) * filamentScale;
-          float cor  = exp(-d / max(1.1, 5.2 * widthScale)) * (0.82 + 0.34 * turb) * smoothstep(0.03, 0.32, w);
-          float halo = exp(-d / max(4.0, 16.5 * (0.55 + 0.55 * w))) * 0.52 * clamp(w * 0.95, 0.0, 1.2);
-          float fog  = exp(-d / max(12.0, 44.0 * (0.50 + 0.60 * w))) * 0.25 * clamp(w * 0.90, 0.0, 1.15);
-          return vec4(fil, cor, halo, fog);
-        }
-
-        // Delicate sparkling specks detaching from the bottom corner & thin underside film (~1.2-1.4px, ~45px drop)
-        float evalDropletLayer(vec2 p, vec2 c, float hw, float bot, float rad, float sideSign, float seed, vec2 cellSize, float fallSpeed, float maxR, float layerBias) {
-          float localX = (p.x - c.x) * sideSign;
-          if (localX < 8.0 || localX > hw + 28.0) return 0.0;
-          float fallY = (p.y - bot) - uTime * fallSpeed;
-          vec2 uv = vec2(localX, fallY) / cellSize;
-          vec2 cid = floor(uv);
-
-          float h1 = hash21(cid + vec2(seed * 3.17, layerBias));
-          float h2 = hash21(cid * vec2(1.73, 2.31) + vec2(layerBias * 7.1, seed * 1.9));
-          float h3 = hash21(cid * vec2(2.91, 1.37) + vec2(seed * 5.3, layerBias * 3.7));
-
-          vec2 spawnPos = vec2(mix(0.26, 0.74, h1), mix(0.26, 0.74, h2));
-          float dropLX = (cid.x + spawnPos.x) * cellSize.x;
-          float dropDY = (cid.y + spawnPos.y) * cellSize.y + uTime * fallSpeed;
-
-          // Detach height tracks the rounded bottom corner closely
-          float cornerR = max(rad, 8.0);
-          float cornerInset = max(0.0, dropLX - (hw - cornerR));
-          float startDY = -clamp(cornerInset / cornerR, 0.0, 1.1) * (cornerR * 0.55);
-
-          float lifeY = dropDY - startDY;
-          if (lifeY < -1.0 || lifeY > 54.0) return 0.0;
-          if (dropLX < 16.0 || dropLX > hw + 18.0) return 0.0;
-
-          // More specks cluster under the corner; delicate trail under the underside edge
-          float cornerDensity = mix(0.28, 0.72, smoothstep(hw * 0.25, hw + 2.0, dropLX));
-          if (h3 > cornerDensity) return 0.0;
-
-          float env = smoothstep(-1.0, 5.0, lifeY) * (1.0 - smoothstep(22.0, 50.0, lifeY));
-          float r = mix(maxR, 0.80, clamp(lifeY / 50.0, 0.0, 1.0));
-          vec2 delta = (uv - (cid + spawnPos)) * cellSize;
-          vec2 teardrop = vec2(delta.x * 1.14, delta.y * 0.76);
-          float d2 = dot(teardrop, teardrop);
-          return exp(-d2 / max(r * r, 0.30)) * env * mix(0.55, 1.0, h3);
-        }
-
         void main() {
-          // Document-local coordinates: p.y == uTopY is Hero bottom; p.y == uBotY is Footer top
-          vec2 p = vec2(gl_FragCoord.x / uScale.x, uRes.y - gl_FragCoord.y / uScale.y);
+          // Convert viewport fragment coords -> stage-local document coords
+          vec2 vp = vec2(gl_FragCoord.x / uScale.x, uViewSize.y - gl_FragCoord.y / uScale.y);
+          vec2 p = vec2(vp.x - uViewOffset.x, vp.y + uViewOffset.y);
 
-          if (p.y <= 4.0 || p.y >= uRes.y - 4.0) {
+          if (p.y <= 4.0 || p.y >= uStageSize.y - 4.0 || p.x < -2.0 || p.x > uStageSize.x + 2.0) {
             gl_FragColor = vec4(0.0);
             return;
           }
 
-          float centerX = uRes.x * 0.5;
+          float centerX = uStageSize.x * 0.5;
           float dx = p.x - centerX;
+          bool inFunnelBand = (p.y <= uTopY + uTopH + 10.0) || (p.y >= uBotY - uBotH - 10.0);
+
+          // Fast early spatial cull for dark background wings far from beam, funnels, and active cards
+          if (!inFunnelBand && abs(dx) > 215.0) {
+            bool nearObs = false;
+            for (int i = 0; i < MAX_OBS; i++) {
+              if (i >= uObsCount) break;
+              vec4 r = uObsRect[i];
+              if (p.y > r.y - r.w - 195.0 && p.y < r.y + r.w + 45.0 && abs(p.x - r.x) < r.z + 195.0) {
+                nearObs = true;
+                break;
+              }
+            }
+            if (!nearObs) {
+              gl_FragColor = vec4(0.0);
+              return;
+            }
+          }
+
           float worldY = mod(p.y, 8192.0);
 
           // Dampen lateral wave near Hero & Footer mouths so joints stay centered
           float mouthLock = smoothstep(uTopY + 20.0, uTopY + uTopH * 0.85, p.y)
                           * (1.0 - smoothstep(uBotY - uBotH * 0.85, uBotY - 20.0, p.y));
 
-          // Slow, viscous liquid undulation (~3.8x slower fall drift)
           float wave = (
-            sin(worldY * 0.010 - uTime * 0.62) * 3.2 +
-            sin(worldY * 0.023 - uTime * 0.98 + 1.4) * 1.6
+            sin(worldY * 0.010 - uTime * 0.62) * 2.8 +
+            sin(worldY * 0.023 - uTime * 0.98 + 1.4) * 1.4
           ) * mouthLock;
 
           // Estuary radial expansion inside Hero (p.y < uTopY) and inside Footer (p.y > uBotY)
           float inHeroT = clamp((uTopY - p.y) / max(uTopY - 12.0, 1.0), 0.0, 1.0);
-          float inFootT = clamp((p.y - uBotY) / max((uRes.y - uBotY) - 12.0, 1.0), 0.0, 1.0);
+          float inFootT = clamp((p.y - uBotY) / max((uStageSize.y - uBotY) - 12.0, 1.0), 0.0, 1.0);
           float estuaryT = max(inHeroT, inFootT);
           float estuaryFade = (1.0 - smoothstep(0.05, 0.92, estuaryT));
           float estuarySpread = 1.0 + 16.0 * estuaryT * estuaryT;
 
           float velBoost = clamp(abs(uScrollVel) * 0.005, 0.0, 0.45);
-          float turbMain = fbm(vec2(dx * 0.030, worldY * 0.013 - uTime * 0.48));
+          float turbMain = fbm2(vec2(dx * 0.028, worldY * 0.013 - uTime * 0.48));
           float pulse1 = pow(max(0.5 + 0.5 * sin(worldY * 0.017 - uTime * (1.05 + velBoost)), 0.0001), 6.0);
           float pulse2 = pow(max(0.5 + 0.5 * sin(worldY * 0.0085 - uTime * (0.68 + velBoost * 0.6) + 2.2), 0.0001), 8.0);
           float pulseMix = 0.55 * pulse1 + 0.45 * pulse2;
@@ -2648,9 +2899,13 @@
           vec4 accumFluid = vec4(0.0); // fil, core, midHalo, outerFog
           float splashGlow = 0.0;
           float spillVapor = 0.0;
+          float indigoAura = 0.0;
 
-          // Evaluate DOM card collisions: one-sided flank spill, whisper-thin underside wrap,
-          // tight side mist, minimal droplet specks, and curved meniscus bottom exit
+          // Evaluate DOM card collisions:
+          // - Tight React Bits LaserFlow contact-point trumpet spread + delicate gossamer hyperbolic filaments
+          // - Focused blazing horizontal contact pool flush on top border
+          // - Angled luminous side waterfall spilling around top corner and fading completely halfway down
+          // - Zero light, wrap, or droplets on lower half / bottom corner of card
           for (int i = 0; i < MAX_OBS; i++) {
             if (i >= uObsCount) break;
             vec4 rect = uObsRect[i];
@@ -2663,14 +2918,13 @@
             float rad = meta.x;
             float mode = meta.y;
             float seed = meta.z;
-            float exitLen = max(meta.w, 16.0);
 
             vec2 rel = p - c;
             float top = c.y - hh;
             float bot = c.y + hh;
 
             if (mode > 2.5) {
-              // Centered typography block: keep atmospheric blue smoke, veil hot filament for legibility
+              // Centered typography block: preserve atmospheric glow, veil hot core for legibility
               if (p.y > top - 28.0 && p.y < bot + 28.0) {
                 float dTxt = sdRoundedBox(rel, vec2(min(hw, 215.0), max(8.0, hh - 4.0)), 22.0);
                 textVeil *= mix(0.16, 1.0, smoothstep(-18.0, 14.0, dTxt));
@@ -2678,164 +2932,249 @@
               continue;
             }
 
-            // Chosen flow side: -1.0 = Left side only, +1.0 = Right side only
             float sideSign = (mode < 0.0) ? -1.0 : 1.0;
 
-            // Mask interior of card so UI content stays pristine
+            // Exact C1-continuous rounded-card SDF (shared by interior mask + seamless top/corner rim light)
             float dBox = 1e4;
-            if (p.y > top - 16.0 && p.y < bot + 16.0) {
+            if (p.y > top - 190.0 && p.y < bot + 24.0 && abs(rel.x) < hw + 190.0) {
               dBox = sdRoundedBox(rel, halfSize, rad);
-              interiorMask *= smoothstep(-2.4, 1.5, dBox);
+              if (p.y > top - 14.0 && p.y < bot + 14.0) {
+                interiorMask *= smoothstep(-2.2, 1.4, dBox);
+              }
             }
 
-            // Suppress main center stream ONLY inside the card; emerges at full funnel thickness right at bot
+            // Suppress center vertical shaft strictly inside card body; connects flush into inverted bottom spread
             if (p.y > top - 12.0 && p.y < bot + 16.0) {
-              float enterFade = 1.0 - smoothstep(top - 10.0, top + 5.0, p.y);
-              float exitFade = smoothstep(bot - 3.0, bot + 1.5, p.y);
+              float enterFade = 1.0 - smoothstep(top - 6.0, top + 4.0, p.y);
+              float exitFade = smoothstep(bot - 2.0, bot + 3.5, p.y);
               shaftMask *= clamp(enterFade + exitFade, 0.0, 1.0);
             }
 
-            // Bend incoming center stream gently toward chosen side right before top impact
-            if (p.y > top - 48.0 && p.y < top + 10.0) {
-              float tipIn = smoothstep(top - 46.0, top, p.y) * (1.0 - smoothstep(top + 2.0, top + 9.0, p.y));
-              mainTipShift += sideSign * min(18.0, hw * 0.35) * tipIn * tipIn;
+            float impX = centerX + wave;
+            float dxFromImp = p.x - impX;
+            float absDx = abs(dxFromImp);
+
+            // ================================================================
+            // 0. INVERTED COMPACT BOTTOM-CENTER EXIT SPREAD (SLIGHTLY SMALLER MIRROR OF TOP)
+            //    Connects the continuing vertical beam seamlessly to the bottom edge of the card
+            // ================================================================
+            if (p.y > bot - 6.0 && p.y < bot + 94.0 && absDx < 175.0) {
+              float dyBelow = p.y - bot;
+              float dyPosB = max(dyBelow, 0.0);
+              float botMaxH = 82.0;
+              float belowEnv = smoothstep(-3.0, 2.0, dyBelow)
+                             * (1.0 - smoothstep(botMaxH * 0.65, botMaxH, dyPosB));
+              float overBotCard = 1.0 - smoothstep(min(hw - rad, 130.0), min(hw - rad * 0.25, 165.0), absDx);
+
+              // Smaller inverted concave exponential funnel pinching cleanly into vertical shaft
+              float bBell = exp(-dyPosB / 9.2);
+              float bSpreadW = min(hw * 0.26, 92.0);
+              float bTrumpetHW = 1.5 + bSpreadW * pow(max(bBell, 0.0001), 1.9);
+              float dBotTrumpet = max(0.0, absDx - bTrumpetHW);
+
+              // Delicate inverted hyperbolic silk strands converging from bottom edge into center shaft
+              float yEffB = dyPosB + 6.5;
+              float psiB = absDx * yEffB;
+              float psiLogB = log(1.0 + psiB * 0.019);
+              float bSilkA = pow(max(0.5 + 0.5 * sin(psiLogB * 18.0 + uTime * 2.1 + seed), 0.0001), 14.0);
+              float bSilkB = pow(max(0.5 + 0.5 * sin(psiLogB * 31.0 + uTime * 2.8 + seed * 2.3), 0.0001), 17.0);
+              float bStrandOuter = bTrumpetHW + 8.0 + 24.0 * exp(-dyPosB / 13.0);
+              float bStrandMask = smoothstep(2.0, 8.0, absDx)
+                                * (1.0 - smoothstep(bStrandOuter * 0.42, bStrandOuter + 12.0, absDx))
+                                * exp(-dyPosB / 24.0)
+                                * smoothstep(-1.0, 2.0, dyBelow) * overBotCard;
+              float bSilk = (bSilkA * 0.60 + bSilkB * 0.36) * bStrandMask * textVeil;
+
+              // Compact horizontal meniscus hugging the bottom center edge cleanly (stays far from corners!)
+              float bRimDist = max(dBox, 0.0);
+              float bRimHoriz = exp(-absDx / 48.0) * overBotCard;
+              float bRimEnv = smoothstep(-2.0, 1.5, dyBelow) * (1.0 - smoothstep(10.0, 24.0, dyPosB));
+              float bRimFil  = exp(-(bRimDist * bRimDist) / 6.5) * 0.85 * bRimHoriz * bRimEnv;
+              float bRimCore = exp(-bRimDist / 3.6) * 0.78 * bRimHoriz * bRimEnv;
+
+              // Concave inverted funnel core + soft localized radial bloom
+              float bFil  = exp(-(dBotTrumpet * dBotTrumpet) / 10.5) * exp(-dyPosB / 10.5) * 0.52 * belowEnv * overBotCard;
+              float bCore = exp(-dBotTrumpet / 7.5) * exp(-dyPosB / 17.0) * 0.50 * belowEnv * overBotCard;
+              float bHalo = exp(-dBotTrumpet / 22.0) * exp(-dyPosB / 32.0) * 0.34 * belowEnv * overBotCard;
+              float dBotDome = length(vec2(dxFromImp * 0.72, dyPosB + 2.0));
+              float bFog  = exp(-dBotDome / 56.0) * (1.0 - smoothstep(65.0, 118.0, dBotDome)) * 0.24 * belowEnv;
+
+              accumFluid += vec4(
+                (bFil + bRimFil + bSilk * 0.78) * textVeil,
+                bCore + bRimCore + bSilk * 0.34,
+                bHalo,
+                bFog
+              );
+              splashGlow += exp(-length(vec2(dxFromImp * 0.55, dyPosB + 1.0)) / 14.0) * (0.76 + 0.22 * pulseMix) * belowEnv * overBotCard;
+              indigoAura += (bHalo * 0.78 + bFog * 0.82);
             }
 
-            // Wide graceful bottom-exit sweep (~60px offset -> center over exitLen ~110px) + concave liquid funnel bell
-            float exitAmp = min(60.0, hw * 0.72) * clamp(exitLen / 110.0, 0.42, 1.0);
-            if (p.y > bot - 10.0 && p.y < bot + exitLen + 6.0) {
-              float dyOut = p.y - bot;
-              float uOut = clamp(dyOut / exitLen, 0.0, 1.0);
-              float curveOut = pow(max(1.0 - uOut, 0.0001), 2.4) * smoothstep(-10.0, 0.0, dyOut);
-              mainTipShift += sideSign * exitAmp * curveOut;
-              if (dyOut >= 0.0 && dyOut < exitLen) {
-                float dCurveDu = -2.4 * pow(max(1.0 - uOut, 0.0001), 1.4);
-                mainSlope += sideSign * exitAmp * dCurveDu / exitLen;
-              }
-              if (dyOut > -6.0 && dyOut < 72.0) {
-                float uFun = clamp(max(dyOut, 0.0) / 68.0, 0.0, 1.0);
-                float fBell = pow(max(1.0 - uFun, 0.0001), 2.75) * smoothstep(-6.0, 0.5, dyOut);
-                mainFunnelHW = max(mainFunnelHW, 26.0 * fBell);
-                mainFunnelBoost = max(mainFunnelBoost, fBell);
-              }
-            }
+            // Tight contact trumpet (~112px) + single smooth ambient illumination dome (~185px) + half-side waterfall
+            float trumpetMaxH = 112.0;
+            float spillLen = min(hh * 1.02, 235.0);
+            float spillEndY = top + spillLen;
 
-            if (p.y < top - 90.0 || p.y > bot + 125.0) {
+            if (p.y < top - 188.0 || p.y > spillEndY + 32.0 || abs(rel.x) > hw + 188.0) {
               continue;
             }
 
-            if (dBox == 1e4) {
-              dBox = sdRoundedBox(rel, halfSize, rad);
-            }
-
-            float leadOffset = sideSign * min(18.0, hw * 0.35);
-            float impX = centerX + wave + leadOffset;
-            float impBotX = centerX + wave + sideSign * exitAmp;
-
-            // 1. TOP-CENTER IMPACT SPLASH + BOTTOM CURVE EMERGENCE MENISCUS
-            if (p.y > top - 78.0 && p.y < top + 44.0) {
-              float topCull = smoothstep(top - 74.0, top - 8.0, p.y) * (1.0 - smoothstep(top + 14.0, top + 40.0, p.y));
-              float dyTop = p.y - top;
-              float dxImp = (p.x - impX) * sideSign;
-
-              float jetArc = top - 14.0 * sin(clamp(dxImp / 56.0, 0.0, 1.0) * PI) + 0.0055 * dxImp * dxImp;
-              float sprayNoise = fbm(vec2(dxImp * 0.052 - uTime * 0.48, dyTop * 0.062 + uTime * 0.38 + seed));
-
-              float dImpCore = length(vec2((p.x - impX) * 0.55, dyTop + 2.0));
-              splashGlow += exp(-dImpCore / 18.0) * (0.68 + 0.40 * pulseMix) * topCull;
-
-              if (dxImp > -14.0 && dxImp < 90.0) {
-                float dJet = abs(p.y - jetArc) + max(0.0, dxImp - 58.0) * 0.45;
-                spillVapor += exp(-dJet / 14.0) * pow(max(sprayNoise, 0.0001), 1.65) * 0.78 * topCull;
-              }
-
-              float shoulderX = c.x + sideSign * (hw + 6.0);
-              float dSh = length(vec2((p.x - shoulderX) * 0.65, p.y - (top + 12.0)));
-              spillVapor += exp(-dSh / 18.0) * sprayNoise * 0.52 * topCull;
-            }
-
-            // Soft glow meniscus right where underside film turns down into the main curved exit
-            if (p.y > bot - 12.0 && p.y < bot + 56.0) {
-              float dyBot = p.y - bot;
-              float botVis = smoothstep(-6.0, 4.0, dyBot) * (1.0 - smoothstep(14.0, 52.0, dyBot));
-              float dOutCore = length(vec2((p.x - impBotX) * 0.58, dyBot - 3.0));
-              splashGlow += exp(-dOutCore / 13.0) * (0.50 + 0.30 * pulseMix) * botVis;
-            }
-
-            // 2. SINGLE-SIDE FLANK RUN-OFF -> VERY THIN UNDERSIDE WRAP TO CURVED EXIT POINT
-            float flankSpan = max((bot - rad) - top, 1.0);
-            float flankT = clamp((p.y - top) / flankSpan, 0.0, 1.0);
-
-            float flowY = worldY - uTime * 34.0 + seed * 31.0;
-            float lump = fbm(vec2(sideSign * 3.7 + 5.0, flowY * 0.015));
-            float bolus = smoothstep(0.20, 0.82, lump);
-            float wActive = 0.72 + 0.42 * bolus;
-
-            float ripSeed = sideSign * 3.3 + seed * 1.9;
-            float ripWrap = fbm(vec2(ripSeed, min(p.y, bot) * 0.022 - uTime * 0.52));
-            float peelRamp = smoothstep(0.0, 0.28, flankT);
-            float shiftSide = 2.2 + 4.4 * flankT + (ripWrap - 0.35) * 6.5 * peelRamp;
-
-            // Transition smoothly into a tight, whisper-thin underside film around bottom corner
-            float cornerBand = max(rad * 1.35, 16.0);
-            float botWrapT = smoothstep(bot - cornerBand, bot - 0.5, p.y);
-            float inwardFrac = clamp((hw - abs(rel.x)) / max(hw, 1.0), 0.0, 1.0);
-            float underT = botWrapT * clamp(0.42 + 0.58 * inwardFrac, 0.0, 1.0);
-            float shift = mix(shiftSide, 0.75, botWrapT);
-
-            // Clip inner opposite half cleanly at top-impact above center, and curved exit point below center
-            float midSplitX = mix(impX, impBotX, smoothstep(c.y - 18.0, c.y + 18.0, p.y));
-            float clipIn = (sideSign < 0.0) ? max(0.0, p.x - midSplitX) : max(0.0, midSplitX - p.x);
-            float dWrap = length(vec2(dBox - shift, clipIn));
-
-            // Soft medium outer X taper (~42px outside card wall) keeps aura clean with zero box edge
             float signedLocalX = (p.x - c.x) * sideSign;
-            float auraOuterFade = 1.0 - smoothstep(hw + 22.0, hw + 68.0, signedLocalX);
+            float signedDx = dxFromImp * sideSign;
 
-            float wrapMask = smoothstep(top - 14.0, top - 1.0, p.y)
-                           * (1.0 - smoothstep(bot + 4.0, bot + 16.0, p.y))
-                           * auraOuterFade;
+            // ================================================================
+            // 1. SINGLE UNIFIED SOFT AMBIENT BACKGROUND LIGHT DOME (REACT BITS STYLE)
+            //    Smooth stadium SDF from impact -> rounded corner -> upper side spill
+            //    Produces ONE velvety illumination dome with zero straight rays or flat bars
+            // ================================================================
+            {
+              vec2 segA = vec2(impX - sideSign * min(hw * 0.12, 48.0), top - 2.0);
+              vec2 segB = vec2(c.x + sideSign * (hw - rad * 0.30), top + rad * 0.42);
+              vec2 pa = p - segA;
+              vec2 ba = segB - segA;
+              float hSeg = clamp(dot(pa, ba) / max(dot(ba, ba), 1.0), 0.0, 1.0);
+              float dGlowSeg = length(pa - ba * hSeg);
+              // Extend smooth capsule slightly down the spill side so background glow wraps naturally
+              vec2 segC = vec2(c.x + sideSign * (hw + 14.0), top + spillLen * 0.55);
+              vec2 pb = p - segB;
+              vec2 bc = segC - segB;
+              float hSide = clamp(dot(pb, bc) / max(dot(bc, bc), 1.0), 0.0, 1.0);
+              float dSideSeg = length(pb - bc * hSide);
+              float dDome = min(dGlowSeg, dSideSeg + 18.0);
 
-            float wSide = mix(wActive, 0.14, underT);
-            float underAlphaScale = mix(1.0, 0.26, underT) * mix(1.0, 0.55, inwardFrac * botWrapT);
+              float domeFadeOut = 1.0 - smoothstep(115.0, 182.0, dDome);
+              float domeMask = (1.0 - smoothstep(spillLen * 0.50, spillLen + 26.0, p.y - top))
+                             * domeFadeOut;
+              float bgHalo = exp(-dDome / 56.0) * 0.28 * domeMask;
+              float bgFog  = exp(-dDome / 126.0) * 0.24 * domeMask;
+              accumFluid += vec4(0.0, 0.0, bgHalo, bgFog);
+              indigoAura += (bgHalo * 0.95 + bgFog * 0.85);
+            }
 
-            float onFlatTop = (1.0 - smoothstep(top - 4.0, top + rad + 10.0, p.y)) * smoothstep(28.0, 145.0, abs(p.x - impX));
-            float filTopSide = mix(1.0, 0.38, onFlatTop) * textVeil;
-            float filScale = mix(filTopSide, 0.02, underT);
+            // ================================================================
+            // 2. TIGHT CONCAVE CONTACT TRUMPET + DELICATE HYPERBOLIC SILK (CENTER IMPACT)
+            // ================================================================
+            float dyAbove = top - p.y;
+            if (p.y > top - trumpetMaxH && p.y < top + 12.0) {
+              float dyPos = max(dyAbove, 0.0);
+              float aboveEnv = smoothstep(-4.0, 2.0, dyAbove)
+                             * (1.0 - smoothstep(trumpetMaxH * 0.68, trumpetMaxH, dyPos));
+              float overCardTight = 1.0 - smoothstep(hw - rad * 0.45, hw, abs(rel.x));
 
-            float pulseSide = pow(max(0.5 + 0.5 * sin(flowY * 0.018), 0.0001), 5.0);
-            accumFluid += evalFluidBranch(dWrap, wSide, lump, pulseSide, filScale) * wrapMask * underAlphaScale;
+              float bell = exp(-dyPos / 12.0);
+              float bellSoft = exp(-dyPos / 32.0);
+              float trumpetSpreadW = (signedDx >= 0.0) ? min(hw * 0.62, 165.0) : min(hw * 0.42, 125.0);
+              float trumpetHW = 1.6 + trumpetSpreadW * pow(max(bell, 0.0001), 1.85);
+              float dTrumpet = max(0.0, absDx - trumpetHW);
 
-            // 3. SOFT MEDIUM SIDE AURA (~38-45px) + DELICATE SPARKLING DROPLET SPECKS (~1.2-1.4px, ~45px drop)
-            if (p.y > top - 10.0 && p.y < bot + 115.0 && signedLocalX > -8.0 && signedLocalX < hw + 95.0) {
-              // Soft medium side-flank mist fading smoothly to 0 by hw+44px (well inside hw+95px cull!)
-              float flankMistNoise = fbm(vec2(dx * 0.030 - sideSign * uTime * 0.16, worldY * 0.022 - uTime * 0.40 + seed));
-              float flankVertFade = smoothstep(top + 6.0, top + 34.0, p.y);
-              float tightSideFade = smoothstep(-2.0, 10.0, signedLocalX - hw) * (1.0 - smoothstep(hw + 14.0, hw + 44.0, signedLocalX));
-              spillVapor += exp(-max(dWrap, 0.0) / 24.0)
-                          * pow(max(flankMistNoise, 0.0001), 1.55) * 0.54 * tightSideFade * flankVertFade * wrapMask;
+              float yEff = dyPos + 7.5;
+              float psi = absDx * yEff;
+              float psiLog = log(1.0 + psi * 0.015);
+              float silkA = pow(max(0.5 + 0.5 * sin(psiLog * 20.0 - uTime * 2.1 + seed), 0.0001), 14.0);
+              float silkB = pow(max(0.5 + 0.5 * sin(psiLog * 34.0 - uTime * 2.9 + seed * 2.7), 0.0001), 17.0);
+              float strandOuter = trumpetHW + 10.0 + 34.0 * exp(-dyPos / 15.0);
+              float strandMask = smoothstep(2.0, 8.5, absDx)
+                               * (1.0 - smoothstep(strandOuter * 0.42, strandOuter + 14.0, absDx))
+                               * exp(-dyPos / 30.0)
+                               * smoothstep(-1.5, 2.0, dyAbove) * overCardTight;
+              float silkStrands = (silkA * 0.62 + silkB * 0.38) * strandMask * textVeil;
 
-              // Falling fog wisps beneath the bottom corner & underside
-              float dyFallFog = p.y - (bot - cornerBand * 0.55);
-              if (dyFallFog > -10.0 && dyFallFog < 76.0) {
-                float horizEnv = smoothstep(8.0, hw * 0.75, signedLocalX)
-                               * (1.0 - smoothstep(hw + 6.0, hw + 42.0, signedLocalX));
-                float vertEnv = smoothstep(-8.0, 12.0, dyFallFog)
-                              * exp(-max(dyFallFog, 0.0) / 30.0)
-                              * (1.0 - smoothstep(38.0, 68.0, dyFallFog));
-                float fogCurl1 = fbm(vec2(p.x * 0.040 - sideSign * uTime * 0.08, p.y * 0.020 - uTime * 0.22 + seed));
-                float fogCurl2 = fbm(vec2(p.x * 0.072 + seed * 2.1, p.y * 0.036 - uTime * 0.30));
-                float curtain = pow(max(fogCurl1 * 0.68 + fogCurl2 * 0.32, 0.0001), 1.42);
-                spillVapor += curtain * horizEnv * vertEnv * 0.80;
-              }
+              float trumpetFil  = exp(-(dTrumpet * dTrumpet) / 12.0) * exp(-dyPos / 11.0) * 0.48 * aboveEnv * overCardTight;
+              float trumpetCore = exp(-dTrumpet / 8.5) * exp(-dyPos / 18.0) * 0.48 * aboveEnv * overCardTight;
+              float trumpetHalo = exp(-dTrumpet / 24.0) * exp(-dyPos / 34.0) * 0.32 * aboveEnv * overCardTight;
 
-              // Delicate sparkling droplet specks dropping ~45px under corner & underside
-              if (p.y > bot - cornerBand && p.y < bot + 60.0) {
-                float dL0 = evalDropletLayer(p, c, hw, bot, rad, sideSign, seed, vec2(21.0, 34.0), 16.0, 1.48, 3.1);
-                float dL1 = evalDropletLayer(p, c, hw, bot, rad, sideSign, seed, vec2(14.0, 24.0), 12.0, 1.08, 9.7);
-                float drops = clamp(dL0 * 0.78 + dL1 * 0.58, 0.0, 0.95);
-                accumFluid += vec4(drops * 0.34 * textVeil, drops * 0.72, drops * 0.32, drops * 0.10);
-              }
+              float cloudN = fbm2(vec2(dxFromImp * 0.018, p.y * 0.016 - uTime * 0.34 + seed));
+              float cloudEnv = exp(-absDx / (42.0 + 48.0 * bellSoft)) * aboveEnv * overCardTight;
+              float cloudWisp = pow(max(cloudN, 0.0001), 1.42) * cloudEnv * 0.40;
+
+              accumFluid += vec4(
+                (trumpetFil + silkStrands * 0.85) * textVeil,
+                trumpetCore + silkStrands * 0.38,
+                trumpetHalo,
+                0.0
+              );
+              splashGlow += exp(-length(vec2(dxFromImp * 0.48, dyPos + 1.0)) / 16.0) * (0.86 + 0.24 * pulseMix) * aboveEnv * overCardTight;
+              spillVapor += cloudWisp;
+              indigoAura += (trumpetHalo * 0.80 + cloudWisp * 0.82);
+            }
+
+            // ================================================================
+            // 3. ONE SINGLE CONTINUOUS C1 STREAM: TOP BORDER -> ROUNDED CORNER -> HALF-SIDE WATERFALL
+            //    Driven strictly by exact dBox everywhere -> mathematically ZERO cut-and-join seam!
+            // ================================================================
+            if (p.y > top - 44.0 && p.y < spillEndY + 24.0 && dBox > -3.0 && dBox < 145.0) {
+              float dOut = max(dBox, 0.0);
+              float spillT = clamp((p.y - top) / max(spillLen, 1.0), 0.0, 1.0);
+              // Smoothly 0 everywhere on top edge & upper corner, then fans gracefully down side wall
+              float fanProg = smoothstep(top + rad * 0.35, top + spillLen * 0.88, p.y)
+                            * smoothstep(hw - rad * 1.15, hw - rad * 0.10, signedLocalX);
+
+              // Continuous thickness & outward fan angle along the exact same dBox field
+              float streamCenter = 16.5 * pow(fanProg, 1.25);
+              float streamHalfW  = 1.8 + 16.5 * pow(fanProg, 1.12);
+              float dStream = max(0.0, abs(dOut - streamCenter) - streamHalfW * 0.36);
+
+              // Horizontal reach along top edge (full continuous flow to spill side; soft taper on opposite side)
+              float oppReach = min(hw * 0.46, 215.0);
+              float oppFade = 1.0 - smoothstep(oppReach * 0.30, oppReach, absDx);
+              float spillSideWeight = smoothstep(-16.0, 18.0, signedDx) * 0.78 + exp(-absDx / 68.0) * 0.62;
+              float oppSideWeight   = exp(-absDx / 62.0) * 0.72 + oppFade * 0.24;
+              float topWeight = mix(oppSideWeight, spillSideWeight, smoothstep(-10.0, 10.0, signedDx));
+
+              // Cleanly restrict stream below top to ONLY the spill side (opposite wall stays 100% dark)
+              float sideOnlyMask = mix(1.0, smoothstep(hw - rad * 1.4, hw - rad * 0.2, signedLocalX), smoothstep(top + 2.0, top + rad * 0.8, p.y));
+              // Fade waterfall completely to 0 halfway down the card
+              float vertDecay = pow(max(1.0 - smoothstep(0.18, 1.0, spillT), 0.0001), 1.38);
+              float outsideBox = smoothstep(-2.4, 1.2, dBox + 1.8);
+              float streamMask = topWeight * sideOnlyMask * vertDecay * outsideBox;
+
+              // Silky diagonal waterfall flow streaks fade in smoothly ONLY as the stream fans down the side
+              float casNoise = fbm2(vec2(dOut * 0.044 - sideSign * uTime * 0.12, p.y * 0.016 - uTime * 0.58 + seed));
+              float diagPhase = (dOut - streamCenter * 1.15) * 0.16 - spillT * 2.1;
+              float casStreaks = pow(max(0.5 + 0.5 * sin(diagPhase * 6.5 + casNoise * 2.4 - uTime * 1.6), 0.0001), 2.4);
+              float texMod = mix(1.0, 0.84 + 0.26 * casNoise + 0.16 * casStreaks, fanProg);
+
+              float filWidth  = mix(7.2, 26.0, fanProg);
+              float coreWidth = mix(3.8, 16.0, fanProg);
+              float haloWidth = mix(11.0, 36.0, fanProg);
+
+              float stFil  = exp(-(dStream * dStream) / filWidth) * mix(0.94, 0.76, fanProg) * texMod * streamMask;
+              float stCore = exp(-dStream / coreWidth) * mix(0.86, 0.78, fanProg) * texMod * streamMask;
+              float stHalo = exp(-max(dOut - streamCenter * 0.45, 0.0) / haloWidth) * mix(0.28, 0.56, fanProg) * (0.85 + 0.25 * casNoise) * streamMask;
+
+              accumFluid += vec4(stFil * textVeil, stCore, stHalo, 0.0);
+              indigoAura += stHalo * 0.85;
+            }
+
+            // ================================================================
+            // 4. BILLOWING CORNER & UPPER-EDGE VAPOR FOG (ZERO HARD CLIP, VELVETY MIST)
+            // ================================================================
+            float fogX = signedLocalX - hw; // > 0 outside spill wall
+            float fogY = p.y - top;
+            if (fogX > -68.0 && fogX < 158.0 && fogY > -92.0 && fogY < spillLen + 24.0 && dBox > -2.0) {
+              float fN1 = fbm2(vec2(fogX * 0.022 - uTime * 0.18, fogY * 0.020 - uTime * 0.36 + seed));
+              float fN2 = fbm2(vec2(fogX * 0.044 - uTime * 0.12 + 7.3, fogY * 0.038 - uTime * 0.48 - seed));
+              float mistTex = pow(max(fN1 * 0.68 + fN2 * 0.32, 0.0001), 1.55);
+
+              // Smooth outer containment well inside the if-bounds (mathematically impossible to show a box edge!)
+              float boxSafe = smoothstep(-62.0, 6.0, fogX)
+                            * (1.0 - smoothstep(82.0, 148.0, fogX))
+                            * smoothstep(-86.0, -4.0, fogY);
+
+              // Soft velvety vapor cloud puffing outward off the rounded top corner bend
+              float dCornerPuff = length(vec2((fogX - 24.0) * 0.72, (fogY - rad * 0.25) * 1.10));
+              float cornerMist = exp(-dCornerPuff / 34.0) * (1.0 - smoothstep(52.0, 96.0, dCornerPuff)) * 0.64;
+
+              // Luminous mist curling gently off the upper side waterfall (vanishes completely halfway down)
+              float sideProgress = clamp(fogY / max(spillLen, 1.0), 0.0, 1.0);
+              float sideMist = smoothstep(-4.0, 14.0, fogX)
+                             * exp(-max(fogX - 8.0, 0.0) / 34.0)
+                             * smoothstep(-10.0, rad * 0.85, fogY)
+                             * pow(max(1.0 - smoothstep(0.16, 0.94, sideProgress), 0.0001), 1.35)
+                             * 0.50;
+
+              float edgeFog = mistTex * (cornerMist + sideMist) * boxSafe * smoothstep(-1.5, 2.5, dBox);
+              spillVapor += edgeFog;
+              indigoAura += edgeFog * 0.45;
             }
           }
 
@@ -2843,73 +3182,69 @@
           float mainPerpScale = 1.0 / sqrt(1.0 + mainSlope * mainSlope);
           float dMainRaw = abs(dx - (wave + mainTipShift)) * mainPerpScale;
           float dMain = max(0.0, dMainRaw - mainFunnelHW) / estuarySpread;
-          float mainWidthMod = (0.92 + 0.24 * turbMain + 0.30 * pulse1 + 0.22 * pulse2) * (1.0 + 0.42 * mainFunnelBoost);
+          float mainWidthMod = (0.94 + 0.24 * turbMain + 0.30 * pulse1 + 0.22 * pulse2) * (1.0 + 0.42 * mainFunnelBoost);
           float mainMask = shaftMask * estuaryFade;
 
-          float mainFil  = exp(-(dMain * dMain) / max(1.2, 5.8 * mainWidthMod)) * (0.74 + 0.58 * pulse1 + 0.48 * pulse2) * textVeil * (1.0 - smoothstep(0.0, 0.45, estuaryT)) * mix(1.0, 0.65, mainFunnelBoost);
-          float mainCore = exp(-dMain / max(1.5, 5.4 * mainWidthMod)) * (0.86 + 0.32 * turbMain) * mix(0.48, 1.0, textVeil) * (1.0 - 0.55 * estuaryT);
-          float mainHalo = exp(-dMain / (17.0 * (0.88 + 0.25 * turbMain))) * 0.54;
-          float mainFog  = exp(-dMain / 46.0) * 0.26;
+          float mainFil  = exp(-(dMain * dMain) / max(1.2, 6.2 * mainWidthMod)) * (0.82 + 0.58 * pulse1 + 0.48 * pulse2) * textVeil * (1.0 - smoothstep(0.0, 0.45, estuaryT)) * mix(1.0, 0.65, mainFunnelBoost);
+          float mainCore = exp(-dMain / max(1.5, 5.8 * mainWidthMod)) * (0.90 + 0.32 * turbMain) * mix(0.48, 1.0, textVeil) * (1.0 - 0.55 * estuaryT);
+          float mainHalo = exp(-dMain / (18.5 * (0.88 + 0.25 * turbMain))) * 0.58 * (1.0 - smoothstep(115.0, 185.0, dMain));
+          float mainFog  = exp(-dMain / 52.0) * 0.30 * (1.0 - smoothstep(125.0, 195.0, dMain));
 
           vec4 totalFluid = accumFluid + vec4(mainFil, mainCore, mainHalo, mainFog) * mainMask;
 
           // ====================================================================
           // SEAMLESS HERO FUNNEL & FOOTER FLARE (ZERO HORIZONTAL DIVIDE)
           // ====================================================================
-          vec3 cHeroBlue = vec3(0.1451, 0.3882, 0.9216); // #2563EB
-          vec3 cDeepBlue = vec3(0.1137, 0.3059, 0.8471); // #1D4ED8
-          vec3 cSkyCyan  = vec3(0.2196, 0.7412, 0.9725); // #38BDF8
-          vec3 cIceWhite = vec3(0.94, 0.98, 1.0);
+          vec3 cHeroBlue  = vec3(0.1451, 0.3882, 0.9216); // #2563EB
+          vec3 cDeepBlue  = vec3(0.1137, 0.3059, 0.8471); // #1D4ED8
+          vec3 cIndigoFog = vec3(0.2450, 0.3250, 0.9600); // Electric cobalt-indigo sheen
+          vec3 cSkyCyan   = vec3(0.2750, 0.7650, 0.9850); // #46C3FB luminous sky
+          vec3 cIceWhite  = vec3(0.96, 0.985, 1.0);
 
           float funnelBody = 0.0;
           float funnelStreams = 0.0;
           float funnelGlow = 0.0;
           vec3 funnelBaseRGB = cHeroBlue;
 
-          // Top Hero Funnel (bridges 44px inside Hero -> curves smoothly into center stream; hits 0 before tF=1)
           if (p.y >= uTopY - 46.0 && p.y <= uTopY + uTopH) {
             float tF = clamp((p.y - uTopY) / max(uTopH, 1.0), 0.0, 1.0);
             float heroOverlapFade = smoothstep(uTopY - 42.0, uTopY - 2.0, p.y);
             float endFadeF = 1.0 - smoothstep(0.64, 0.96, tF);
 
             float fCurve = pow(max(1.0 - tF, 0.0001), 3.15);
-            float fFogNoise = fbm(vec2(dx * 0.009, tF * 3.5 - uTime * 0.28));
+            float fFogNoise = fbm2(vec2(dx * 0.009, tF * 3.5 - uTime * 0.28));
             float fRipple = (fFogNoise - 0.5) * 34.0 * sin(PI * tF);
-            float fHW = 4.0 + (uRes.x * 0.54) * fCurve + fRipple;
+            float fHW = 4.0 + (uStageSize.x * 0.54) * fCurve + fRipple;
             float dF = abs(dx - wave * smoothstep(0.30, 0.95, tF)) - fHW;
 
             float fFeather = mix(20.0, 48.0, smoothstep(0.0, 0.80, tF)) + 12.0 * fFogNoise * sin(PI * tF);
             float fBodyRaw = 1.0 - smoothstep(-fFeather * 0.45, fFeather, dF);
-            // Guarantee 100% full-width coverage right at the Hero seam (tF == 0)
             fBodyRaw = mix(1.0, fBodyRaw, smoothstep(0.0, 0.05, tF));
             float fBody = fBodyRaw * heroOverlapFade * endFadeF;
             funnelBody = max(funnelBody, fBody);
 
-            // Match .hero-atmosphere's slight upward darkening inside the 42px overlap
             float upGrad = clamp((uTopY - p.y) / 110.0, 0.0, 1.0);
             funnelBaseRGB = mix(cHeroBlue, cDeepBlue, upGrad * 0.65);
 
             float convX = dx / max(fHW, 12.0);
-            float fStr = pow(max(fbm(vec2(convX * 5.2, tF * 3.0 - uTime * 0.38)), 0.0001), 2.1);
+            float fStr = pow(max(fbm2(vec2(convX * 5.2, tF * 3.0 - uTime * 0.38)), 0.0001), 2.1);
             funnelStreams = max(funnelStreams, fBody * fStr * smoothstep(0.02, 0.45, tF) * endFadeF);
             funnelGlow = max(funnelGlow, exp(-max(dF, 0.0) / 42.0) * 0.30 * smoothstep(0.04, 0.45, tF) * endFadeF);
           }
 
-          // Bottom Footer Flare (hits 0 before tB=1 -> bridges 44px inside Footer; zero horizontal shelf!)
           if (p.y >= uBotY - uBotH && p.y <= uBotY + 46.0) {
             float tB = clamp((uBotY - p.y) / max(uBotH, 1.0), 0.0, 1.0);
             float footOverlapFade = 1.0 - smoothstep(uBotY + 2.0, uBotY + 42.0, p.y);
             float endFadeB = 1.0 - smoothstep(0.64, 0.96, tB);
 
             float bCurve = pow(max(1.0 - tB, 0.0001), 3.15);
-            float bFogNoise = fbm(vec2(dx * 0.009, tB * 3.5 + uTime * 0.28));
+            float bFogNoise = fbm2(vec2(dx * 0.009, tB * 3.5 + uTime * 0.28));
             float bRipple = (bFogNoise - 0.5) * 34.0 * sin(PI * tB);
-            float bHW = 4.0 + (uRes.x * 0.54) * bCurve + bRipple;
+            float bHW = 4.0 + (uStageSize.x * 0.54) * bCurve + bRipple;
             float dB = abs(dx - wave * smoothstep(0.30, 0.95, tB)) - bHW;
 
             float bFeather = mix(20.0, 48.0, smoothstep(0.0, 0.80, tB)) + 12.0 * bFogNoise * sin(PI * tB);
             float bBodyRaw = 1.0 - smoothstep(-bFeather * 0.45, bFeather, dB);
-            // Guarantee 100% full-width coverage right at the Footer seam (tB == 0)
             bBodyRaw = mix(1.0, bBodyRaw, smoothstep(0.0, 0.05, tB));
             float bBody = bBodyRaw * footOverlapFade * endFadeB;
 
@@ -2920,16 +3255,17 @@
             funnelBody = max(funnelBody, bBody);
 
             float convX = dx / max(bHW, 12.0);
-            float bStr = pow(max(fbm(vec2(convX * 5.2, tB * 3.0 + uTime * 0.38)), 0.0001), 2.1);
+            float bStr = pow(max(fbm2(vec2(convX * 5.2, tB * 3.0 + uTime * 0.38)), 0.0001), 2.1);
             funnelStreams = max(funnelStreams, bBody * bStr * smoothstep(0.02, 0.45, tB) * endFadeB);
             funnelGlow = max(funnelGlow, exp(-max(dB, 0.0) / 42.0) * 0.30 * smoothstep(0.04, 0.45, tB) * endFadeB);
           }
 
-          float fil  = clamp(totalFluid.x, 0.0, 1.6);
-          float cor  = clamp(totalFluid.y, 0.0, 1.5);
-          float halo = clamp(totalFluid.z + spillVapor * 0.85, 0.0, 1.5);
-          float fog  = clamp(totalFluid.w + spillVapor * 0.55, 0.0, 1.2);
-          float spl  = clamp(splashGlow, 0.0, 1.35);
+          float fil  = clamp(totalFluid.x, 0.0, 1.75);
+          float cor  = clamp(totalFluid.y, 0.0, 1.60);
+          float halo = clamp(totalFluid.z + spillVapor * 0.82, 0.0, 1.65);
+          float fog  = clamp(totalFluid.w + spillVapor * 0.52, 0.0, 1.35);
+          float spl  = clamp(splashGlow, 0.0, 1.45);
+          float ind  = clamp(indigoAura, 0.0, 1.25);
 
           vec3 outPreRGB;
           float outAlpha;
@@ -2937,33 +3273,33 @@
 
           if (uIsDark > 0.5) {
             vec3 fCol = mix(funnelBaseRGB, cSkyCyan, funnelStreams * 0.48);
-            // Exact Porter-Duff (emissive glow OVER funnel body) so bodyA 1->0 across Hero/Footer has 0.000 RGB step
+            vec3 outerTone = mix(cDeepBlue, cIndigoFog, clamp(ind * 0.55, 0.0, 0.58));
             vec3 glowPreRGB = (
-                cDeepBlue * (fog + funnelGlow)
-              + mix(cHeroBlue, cSkyCyan, 0.60) * halo
+                outerTone * (fog + funnelGlow)
+              + mix(cHeroBlue, cSkyCyan, 0.54) * halo
               + cSkyCyan * (cor * 0.90 + funnelStreams * 0.45)
-              + cIceWhite * (fil * 0.94 + spl * 0.72)
+              + cIceWhite * (fil * 0.98 + spl * 0.78)
             ) * interiorMask;
 
-            float glowAlpha = clamp((cor * 0.48 + fil * 0.42 + spl * 0.36 + spillVapor * 0.22) * interiorMask, 0.0, 0.86);
+            float glowAlpha = clamp((cor * 0.50 + fil * 0.44 + spl * 0.38 + spillVapor * 0.24 + halo * 0.14) * interiorMask, 0.0, 0.90);
             outAlpha  = bodyA + glowAlpha * (1.0 - bodyA);
             outPreRGB = glowPreRGB + fCol * bodyA * (1.0 - glowAlpha);
           } else {
-            // Light mode: calm, refined pure-blue inner core & soft blue aura (zero white glare on white bg)
-            vec3 cRoyalCore = vec3(0.086, 0.325, 0.886); // #1653E2 rich royal blue core
-            vec3 cAzureBeam = vec3(0.145, 0.455, 0.965); // #2574F6 crisp azure blue
+            // Light mode: crisp, refined royal/azure blue without washing out on white surfaces
+            vec3 cRoyalCore = vec3(0.086, 0.325, 0.886);
+            vec3 cAzureBeam = vec3(0.145, 0.455, 0.965);
             vec3 fCol = mix(funnelBaseRGB, cAzureBeam, funnelStreams * 0.20);
 
-            float glowAlpha = clamp((fog * 0.12 + halo * 0.24 + cor * 0.50 + fil * 0.34 + spl * 0.34) * interiorMask, 0.0, 0.74);
+            float glowAlpha = clamp((fog * 0.12 + halo * 0.24 + cor * 0.48 + fil * 0.34 + spl * 0.32) * interiorMask, 0.0, 0.74);
             vec3 streamCol = mix(cHeroBlue, cAzureBeam, clamp(cor * 0.55 + spl * 0.35, 0.0, 1.0));
-            streamCol = mix(streamCol, cRoyalCore, clamp(fil * 0.70, 0.0, 0.80));
+            streamCol = mix(streamCol, cRoyalCore, clamp(fil * 0.68, 0.0, 0.80));
             vec3 glowPreRGB = streamCol * glowAlpha;
 
             outAlpha  = bodyA + glowAlpha * (1.0 - bodyA);
             outPreRGB = glowPreRGB + fCol * bodyA * (1.0 - glowAlpha);
           }
 
-          float canvasEdgeFade = smoothstep(6.0, 32.0, p.y) * (1.0 - smoothstep(uRes.y - 32.0, uRes.y - 6.0, p.y));
+          float canvasEdgeFade = smoothstep(6.0, 32.0, p.y) * (1.0 - smoothstep(uStageSize.y - 32.0, uStageSize.y - 6.0, p.y));
           gl_FragColor = vec4(outPreRGB * canvasEdgeFade, outAlpha * canvasEdgeFade);
         }
       `;
@@ -2994,133 +3330,92 @@
       }
       gl.useProgram(prog);
 
-      const quadVerts = new Float32Array(12);
+      // Static fullscreen quad uploaded ONCE (zero per-frame bufferSubData)
+      const quadVerts = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
       const quadBuf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW);
 
       const aPosLoc = gl.getAttribLocation(prog, 'aPos');
       gl.enableVertexAttribArray(aPosLoc);
       gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
 
-      const uResLoc       = gl.getUniformLocation(prog, 'uRes');
-      const uScaleLoc     = gl.getUniformLocation(prog, 'uScale');
-      const uTimeLoc      = gl.getUniformLocation(prog, 'uTime');
-      const uScrollVelLoc = gl.getUniformLocation(prog, 'uScrollVel');
-      const uTopYLoc      = gl.getUniformLocation(prog, 'uTopY');
-      const uTopHLoc      = gl.getUniformLocation(prog, 'uTopH');
-      const uBotYLoc      = gl.getUniformLocation(prog, 'uBotY');
-      const uBotHLoc      = gl.getUniformLocation(prog, 'uBotH');
-      const uIsDarkLoc    = gl.getUniformLocation(prog, 'uIsDark');
-      const uObsCountLoc  = gl.getUniformLocation(prog, 'uObsCount');
-      const uObsRectLoc   = gl.getUniformLocation(prog, 'uObsRect[0]');
-      const uObsMetaLoc   = gl.getUniformLocation(prog, 'uObsMeta[0]');
+      const uViewSizeLoc   = gl.getUniformLocation(prog, 'uViewSize');
+      const uStageSizeLoc  = gl.getUniformLocation(prog, 'uStageSize');
+      const uViewOffsetLoc = gl.getUniformLocation(prog, 'uViewOffset');
+      const uScaleLoc      = gl.getUniformLocation(prog, 'uScale');
+      const uTimeLoc       = gl.getUniformLocation(prog, 'uTime');
+      const uScrollVelLoc  = gl.getUniformLocation(prog, 'uScrollVel');
+      const uTopYLoc       = gl.getUniformLocation(prog, 'uTopY');
+      const uTopHLoc       = gl.getUniformLocation(prog, 'uTopH');
+      const uBotYLoc       = gl.getUniformLocation(prog, 'uBotY');
+      const uBotHLoc       = gl.getUniformLocation(prog, 'uBotH');
+      const uIsDarkLoc     = gl.getUniformLocation(prog, 'uIsDark');
+      const uObsCountLoc   = gl.getUniformLocation(prog, 'uObsCount');
+      const uObsRectLoc    = gl.getUniformLocation(prog, 'uObsRect[0]');
+      const uObsMetaLoc    = gl.getUniformLocation(prog, 'uObsMeta[0]');
 
       const obsRectData = new Float32Array(MAX_OBS * 4);
       const obsMetaData = new Float32Array(MAX_OBS * 4);
 
       function resizeBeamCanvas() {
-        stageW = Math.max(1, stageEl.clientWidth || window.innerWidth);
-        stageH = Math.max(200, stageEl.offsetHeight || 4000);
-        canvasCssH = stageH + OVERLAP_Y * 2.0;
-
+        viewW = Math.max(1, window.innerWidth || 1280);
+        viewH = Math.max(1, window.innerHeight || 800);
         const dpr = window.devicePixelRatio || 1;
-        const targetDprX = Math.min(dpr, 1.35, maxGpuDim / stageW);
-        const targetDprY = Math.min(dpr, 1.10, maxGpuDim / canvasCssH);
+        const targetDpr = Math.min(dpr, viewW < 768 ? 1.0 : 1.15);
 
-        const nextW = Math.max(1, Math.round(stageW * targetDprX));
-        const nextH = Math.max(1, Math.round(canvasCssH * targetDprY));
-
+        const nextW = Math.max(1, Math.round(viewW * targetDpr));
+        const nextH = Math.max(1, Math.round(viewH * targetDpr));
         if (canvas.width !== nextW || canvas.height !== nextH) {
           canvas.width = nextW;
           canvas.height = nextH;
         }
-        scaleX = canvas.width / stageW;
-        scaleY = canvas.height / canvasCssH;
+        scaleX = canvas.width / viewW;
+        scaleY = canvas.height / viewH;
         gl.viewport(0, 0, canvas.width, canvas.height);
-        needsFullPass = true;
       }
 
-      window.addEventListener('resize', resizeBeamCanvas);
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => resizeBeamCanvas());
-        ro.observe(stageEl);
+      // Transform-immune document offset helper (ignores .reveal translateY so laser sits pixel-flush on cards)
+      function getDocOffset(node) {
+        let x = 0;
+        let y = 0;
+        let cur = node;
+        while (cur) {
+          x += cur.offsetLeft || 0;
+          y += cur.offsetTop || 0;
+          cur = cur.offsetParent;
+        }
+        return { x, y };
       }
-      resizeBeamCanvas();
 
-      gl.enable(gl.SCISSOR_TEST);
-      const startTime = performance.now();
+      // Measure stage & DOM obstacles ONLY on init, resize, or content change (ZERO forced reflows in rAF!)
+      function measureLayout() {
+        resizeBeamCanvas();
+        const stageOff = getDocOffset(stageEl);
+        stageW = Math.max(1, stageEl.clientWidth || viewW);
+        stageH = Math.max(200, stageEl.offsetHeight || 4000);
+        stageLeft = stageOff.x;
+        stageDocTop = stageOff.y;
+        canvasCssH = stageH + OVERLAP_Y * 2.0;
+        topH = Math.max(120.0, funnelSpacer.offsetHeight || 200.0);
+        botH = Math.max(120.0, flareSpacer.offsetHeight || 210.0);
 
-      function renderFluidBeam(now) {
-        requestAnimationFrame(renderFluidBeam);
-
-        // Detect layout height changes (e.g. module switcher content change)
-        const liveStageH = stageEl.offsetHeight;
-        if (liveStageH > 0 && Math.abs(liveStageH - stageH) > 1) {
-          resizeBeamCanvas();
-        }
-
-        const curScroll = window.scrollY || 0;
-        const rawVel = curScroll - lastScrollY;
-        lastScrollY = curScroll;
-        smoothScrollVel += (rawVel - smoothScrollVel) * 0.14;
-
-        const stageRect = stageEl.getBoundingClientRect();
-        const viewH = window.innerHeight || 900;
-
-        // Visible vertical band in canvas CSS coordinates [0 .. canvasCssH]
-        const canvasViewportTop = stageRect.top - OVERLAP_Y;
-        const visY0 = -canvasViewportTop;
-        const visY1 = visY0 + viewH;
-
-        let drawY0 = 0;
-        let drawY1 = canvasCssH;
-
-        if (!needsFullPass) {
-          const PAD = 580; // Pre-rendered 580px cushion above & below viewport
-          drawY0 = Math.max(0, visY0 - PAD);
-          drawY1 = Math.min(canvasCssH, visY1 + PAD);
-          if (drawY1 <= 0 || drawY0 >= canvasCssH || drawY1 <= drawY0) {
-            return;
-          }
-        }
-        needsFullPass = false;
-
-        // Scissor to active vertical slice in WebGL bottom-up pixel coordinates
-        const scBot = Math.max(0, Math.floor((canvasCssH - drawY1) * scaleY));
-        const scTop = Math.min(canvas.height, Math.ceil((canvasCssH - drawY0) * scaleY));
-        const scH = Math.max(1, scTop - scBot);
-        gl.scissor(0, scBot, canvas.width, scH);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-
-        // Update vertex quad to rasterize ONLY [drawY0 .. drawY1]
-        const ndcTop = 1.0 - 2.0 * (drawY0 / canvasCssH);
-        const ndcBot = 1.0 - 2.0 * (drawY1 / canvasCssH);
-        quadVerts[0] = -1; quadVerts[1] = ndcBot;
-        quadVerts[2] =  1; quadVerts[3] = ndcBot;
-        quadVerts[4] = -1; quadVerts[5] = ndcTop;
-        quadVerts[6] = -1; quadVerts[7] = ndcTop;
-        quadVerts[8] =  1; quadVerts[9] = ndcBot;
-        quadVerts[10] = 1; quadVerts[11] = ndcTop;
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, quadVerts);
-
-        // Gather all center-straddling DOM obstacles in scroll-invariant stage coordinates
         const centerX = stageW * 0.5;
         const straddling = [];
 
         for (let i = 0; i < obstacleEls.length; i++) {
           const el = obstacleEls[i];
-          const r = el.getBoundingClientRect();
-          if (r.width < 12 || r.height < 12) continue;
+          const w = el.offsetWidth;
+          const h = el.offsetHeight;
+          if (w < 12 || h < 12) continue;
 
-          const localLeft = r.left - stageRect.left;
-          const localRight = r.right - stageRect.left;
+          const off = getDocOffset(el);
+          const localLeft = off.x - stageOff.x;
+          const localRight = localLeft + w;
           if (localLeft > centerX - 10 || localRight < centerX + 10) continue;
 
-          const localTop = r.top - stageRect.top + OVERLAP_Y;
-          const localBot = r.bottom - stageRect.top + OVERLAP_Y;
+          const localTop = off.y - stageOff.y + OVERLAP_Y;
+          const localBot = localTop + h;
 
           const kind = el.getAttribute('data-beam-obstacle');
           const radAttr = parseFloat(el.getAttribute('data-beam-radius') || '20');
@@ -3129,8 +3424,8 @@
           straddling.push({
             cx: (localLeft + localRight) * 0.5,
             cy: (localTop + localBot) * 0.5,
-            hw: (localRight - localLeft) * 0.5,
-            hh: (localBot - localTop) * 0.5,
+            hw: w * 0.5,
+            hh: h * 0.5,
             top: localTop,
             bot: localBot,
             rad: radAttr,
@@ -3141,7 +3436,7 @@
 
         straddling.sort((a, b) => a.top - b.top);
 
-        // Alternate single-side flow (-1.0 Left, +1.0 Right) and clamp exit curve length above close cards
+        // Alternate single-side waterfall spill (-1.0 Left, +1.0 Right) & clamp bottom curve gap
         let nextSideSign = -1.0;
         const cardsOnly = straddling.filter((o) => o.mode < 2.5);
         for (let i = 0; i < cardsOnly.length; i++) {
@@ -3159,20 +3454,85 @@
           curr.exitLen = exitLen;
         }
 
-        // Filter to obstacles relevant to [drawY0 .. drawY1] (including +130px bottom sweep & speck zone)
-        const activeObs = [];
-        for (let i = 0; i < straddling.length; i++) {
-          const o = straddling[i];
-          const minReach = o.top - 96.0;
-          const maxReach = (o.mode > 2.5 ? o.bot + 40.0 : o.bot + 130.0);
-          if (maxReach < drawY0 || minReach > drawY1) continue;
-          activeObs.push(o);
-        }
+        cachedObstacles = straddling;
 
-        const count = Math.min(MAX_OBS, activeObs.length);
-        for (let i = 0; i < count; i++) {
-          const o = activeObs[i];
-          const i4 = i * 4;
+        // Align wireframe ambient radial glow vertically with #moduleWorkspaceCard's exact top contact line
+        if (modulesSectionEl && wireframeLayerEl && workspaceCardEl) {
+          const secOff = getDocOffset(modulesSectionEl);
+          const cardOff = getDocOffset(workspaceCardEl);
+          const secH = modulesSectionEl.offsetHeight || 1;
+          if (secH > 40) {
+            const pct = Math.max(15, Math.min(82, ((cardOff.y - secOff.y + 30) / (secH + 60)) * 100));
+            wireframeLayerEl.style.setProperty('--ambient-y', pct.toFixed(1) + '%');
+          }
+        }
+      }
+
+      let resizeTimer = 0;
+      const scheduleRemeasure = () => {
+        if (resizeTimer) cancelAnimationFrame(resizeTimer);
+        resizeTimer = requestAnimationFrame(() => {
+          resizeTimer = 0;
+          measureLayout();
+        });
+      };
+
+      window.__remeasureFluidBeam = measureLayout;
+      window.__requestFluidBeamFullPass = function () {
+        clearedOutside = false;
+        startBeamLoop();
+      };
+
+      window.addEventListener('resize', scheduleRemeasure);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(scheduleRemeasure);
+        ro.observe(stageEl);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleRemeasure);
+      }
+      measureLayout();
+
+      const startTime = performance.now();
+
+      function renderFluidBeam(now) {
+        if (!beamInRange || document.hidden) {
+          beamRafId = 0;
+          return;
+        }
+        beamRafId = requestAnimationFrame(renderFluidBeam);
+
+        const curScroll = window.scrollY || 0;
+        const rawVel = curScroll - lastScrollY;
+        lastScrollY = curScroll;
+        smoothScrollVel += (rawVel - smoothScrollVel) * 0.14;
+
+        // Stage-local vertical range currently visible in viewport
+        const visY0 = curScroll - (stageDocTop - OVERLAP_Y);
+        const visY1 = visY0 + viewH;
+
+        if (visY1 <= 0 || visY0 >= canvasCssH) {
+          if (!clearedOutside) {
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            clearedOutside = true;
+          }
+          return;
+        }
+        clearedOutside = false;
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        // Select only cached obstacles intersecting current viewport (+ generous trumpet/spill cushion)
+        let count = 0;
+        for (let i = 0; i < cachedObstacles.length && count < MAX_OBS; i++) {
+          const o = cachedObstacles[i];
+          const minReach = o.top - 210.0;
+          const maxReach = (o.mode > 2.5 ? o.bot + 40.0 : o.bot + 135.0);
+          if (maxReach < visY0 || minReach > visY1) continue;
+
+          const i4 = count * 4;
           obsRectData[i4]     = o.cx;
           obsRectData[i4 + 1] = o.cy;
           obsRectData[i4 + 2] = o.hw;
@@ -3182,12 +3542,12 @@
           obsMetaData[i4 + 1] = o.mode;
           obsMetaData[i4 + 2] = o.seed;
           obsMetaData[i4 + 3] = o.exitLen || 110.0;
+          count++;
         }
 
-        const topH = Math.max(120.0, funnelSpacer.offsetHeight || 200.0);
-        const botH = Math.max(120.0, flareSpacer.offsetHeight || 210.0);
-
-        gl.uniform2f(uResLoc, stageW, canvasCssH);
+        gl.uniform2f(uViewSizeLoc, viewW, viewH);
+        gl.uniform2f(uStageSizeLoc, stageW, canvasCssH);
+        gl.uniform2f(uViewOffsetLoc, stageLeft, visY0);
         gl.uniform2f(uScaleLoc, scaleX, scaleY);
         gl.uniform1f(uTimeLoc, (now - startTime) * 0.001);
         gl.uniform1f(uScrollVelLoc, smoothScrollVel);
@@ -3203,23 +3563,111 @@
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
 
-      requestAnimationFrame(renderFluidBeam);
+      function startBeamLoop() {
+        if (!beamRafId && beamInRange && !document.hidden) {
+          beamRafId = requestAnimationFrame(renderFluidBeam);
+        }
+      }
+
+      new IntersectionObserver((entries) => {
+        beamInRange = entries[0].isIntersecting;
+        if (beamInRange) {
+          startBeamLoop();
+        } else if (!clearedOutside) {
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          clearedOutside = true;
+        }
+      }, { rootMargin: '260px 0px', threshold: 0.001 }).observe(stageEl);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && beamInRange) startBeamLoop();
+      });
+
+      startBeamLoop();
+    }
+
+    /* ------------------------------------------------------------------------
+       7. CURSOR-REVEALED HIDDEN WIREFRAME UI SPOTLIGHT (ZERO IDLE CPU)
+       ------------------------------------------------------------------------ */
+    function initWireframeReveal() {
+      const section = document.getElementById('modules');
+      const layer = document.getElementById('wireframeRevealLayer');
+      if (!section || !layer) return;
+
+      let targetX = 0;
+      let targetY = 0;
+      let curX = 0;
+      let curY = 0;
+      let active = false;
+      let rafId = 0;
+      let cachedRect = null;
+
+      function updateSpotlight() {
+        curX += (targetX - curX) * 0.16;
+        curY += (targetY - curY) * 0.16;
+        layer.style.setProperty('--mx', curX.toFixed(1) + 'px');
+        layer.style.setProperty('--my', curY.toFixed(1) + 'px');
+
+        if (active && (Math.abs(targetX - curX) > 0.35 || Math.abs(targetY - curY) > 0.35)) {
+          rafId = requestAnimationFrame(updateSpotlight);
+        } else {
+          rafId = 0;
+        }
+      }
+
+      section.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        cachedRect = layer.getBoundingClientRect();
+        targetX = curX = e.clientX - cachedRect.left;
+        targetY = curY = e.clientY - cachedRect.top;
+        active = true;
+        layer.style.setProperty('--mx', curX.toFixed(1) + 'px');
+        layer.style.setProperty('--my', curY.toFixed(1) + 'px');
+        layer.style.setProperty('--cursor-alpha', '1');
+      }, { passive: true });
+
+      section.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const r = layer.getBoundingClientRect();
+        targetX = e.clientX - r.left;
+        targetY = e.clientY - r.top;
+        if (!active) {
+          active = true;
+          curX = targetX;
+          curY = targetY;
+          layer.style.setProperty('--cursor-alpha', '1');
+        }
+        if (!rafId) {
+          rafId = requestAnimationFrame(updateSpotlight);
+        }
+      }, { passive: true });
+
+      section.addEventListener('pointerleave', () => {
+        active = false;
+        layer.style.setProperty('--cursor-alpha', '0');
+      }, { passive: true });
     }
 
     let pipeFrame = 0;
     function animatePipeline() {
+      if (!pipeVisible || document.hidden) {
+        pipeRafId = 0;
+        return;
+      }
       pipeFrame++;
       renderPipeline(pipeFrame);
-      requestAnimationFrame(animatePipeline);
+      pipeRafId = requestAnimationFrame(animatePipeline);
     }
 
     window.onload = function () {
       try { initParticleLogo(); } catch (err) { console.error(err); }
       try { initFluidBeam(); } catch (err) { console.error(err); }
+      try { initWireframeReveal(); } catch (err) { console.error(err); }
       resizePipeCanvas();
       initPipeline();
       onScroll();
-      animatePipeline();
+      startPipelineLoop();
     };
   </script>
 </body>
