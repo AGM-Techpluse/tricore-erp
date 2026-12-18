@@ -256,16 +256,16 @@
       outline: none;
     }
 
-    /* VIEWPORT-FIXED WEBGL LASER-FLOW PLASMA CANVAS (ZERO FULL-PAGE BLIT LAG) */
+    /* DOCUMENT-ANCHORED WINDOWED WEBGL LASER-FLOW CANVAS (0PX SCROLL LAG, LOW VRAM) */
     .fluid-beam-canvas {
-      position: fixed;
-      inset: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
       pointer-events: none;
       z-index: 15;
       display: block;
-      contain: strict;
+      will-change: transform;
     }
 
     [data-beam-obstacle="card"] {
@@ -2744,6 +2744,9 @@
       let stageLeft = 0;
       let stageDocTop = 0;
       let canvasCssH = stageH + OVERLAP_Y * 2.0;
+      let winPad = 320;
+      let winCssH = viewH + winPad * 2;
+      let winTop = -1;
       let topH = 200.0;
       let botH = 210.0;
       let scaleX = 1.0;
@@ -2972,18 +2975,19 @@
               float bTrumpetHW = 1.5 + bSpreadW * pow(max(bBell, 0.0001), 1.9);
               float dBotTrumpet = max(0.0, absDx - bTrumpetHW);
 
-              // Delicate inverted hyperbolic silk strands converging from bottom edge into center shaft
-              float yEffB = dyPosB + 6.5;
+              // Anti-aliased inverted hyperbolic silk strands converging from bottom edge into center shaft
+              float yEffB = dyPosB + 7.5;
               float psiB = absDx * yEffB;
-              float psiLogB = log(1.0 + psiB * 0.019);
-              float bSilkA = pow(max(0.5 + 0.5 * sin(psiLogB * 18.0 + uTime * 2.1 + seed), 0.0001), 14.0);
-              float bSilkB = pow(max(0.5 + 0.5 * sin(psiLogB * 31.0 + uTime * 2.8 + seed * 2.3), 0.0001), 17.0);
+              float psiLogB = log(1.0 + psiB * 0.017);
+              float bSilkA = pow(max(0.5 + 0.5 * sin(psiLogB * 14.5 + uTime * 2.0 + seed), 0.0001), 7.5);
+              float bSilkB = pow(max(0.5 + 0.5 * sin(psiLogB * 22.0 + uTime * 2.6 + seed * 2.3), 0.0001), 9.0)
+                           * smoothstep(28.0, 130.0, psiB);
               float bStrandOuter = bTrumpetHW + 8.0 + 24.0 * exp(-dyPosB / 13.0);
               float bStrandMask = smoothstep(2.0, 8.0, absDx)
                                 * (1.0 - smoothstep(bStrandOuter * 0.42, bStrandOuter + 12.0, absDx))
                                 * exp(-dyPosB / 24.0)
                                 * smoothstep(-1.0, 2.0, dyBelow) * overBotCard;
-              float bSilk = (bSilkA * 0.60 + bSilkB * 0.36) * bStrandMask * textVeil;
+              float bSilk = (bSilkA * 0.52 + bSilkB * 0.30) * bStrandMask * textVeil;
 
               // Compact horizontal meniscus hugging the bottom center edge cleanly (stays far from corners!)
               float bRimDist = max(dBox, 0.0);
@@ -3066,17 +3070,19 @@
               float trumpetHW = 1.6 + trumpetSpreadW * pow(max(bell, 0.0001), 1.85);
               float dTrumpet = max(0.0, absDx - trumpetHW);
 
-              float yEff = dyPos + 7.5;
+              // Anti-aliased gossamer hyperbolic silk strands (crisp on retina mobile, zero stair-step aliasing)
+              float yEff = dyPos + 8.5;
               float psi = absDx * yEff;
-              float psiLog = log(1.0 + psi * 0.015);
-              float silkA = pow(max(0.5 + 0.5 * sin(psiLog * 20.0 - uTime * 2.1 + seed), 0.0001), 14.0);
-              float silkB = pow(max(0.5 + 0.5 * sin(psiLog * 34.0 - uTime * 2.9 + seed * 2.7), 0.0001), 17.0);
+              float psiLog = log(1.0 + psi * 0.014);
+              float silkA = pow(max(0.5 + 0.5 * sin(psiLog * 15.5 - uTime * 2.0 + seed), 0.0001), 7.5);
+              float silkB = pow(max(0.5 + 0.5 * sin(psiLog * 23.0 - uTime * 2.7 + seed * 2.7), 0.0001), 9.0)
+                          * smoothstep(32.0, 150.0, psi);
               float strandOuter = trumpetHW + 10.0 + 34.0 * exp(-dyPos / 15.0);
               float strandMask = smoothstep(2.0, 8.5, absDx)
                                * (1.0 - smoothstep(strandOuter * 0.42, strandOuter + 14.0, absDx))
                                * exp(-dyPos / 30.0)
                                * smoothstep(-1.5, 2.0, dyAbove) * overCardTight;
-              float silkStrands = (silkA * 0.62 + silkB * 0.38) * strandMask * textVeil;
+              float silkStrands = (silkA * 0.52 + silkB * 0.32) * strandMask * textVeil;
 
               float trumpetFil  = exp(-(dTrumpet * dTrumpet) / 12.0) * exp(-dyPos / 11.0) * 0.48 * aboveEnv * overCardTight;
               float trumpetCore = exp(-dTrumpet / 8.5) * exp(-dyPos / 18.0) * 0.48 * aboveEnv * overCardTight;
@@ -3358,21 +3364,41 @@
       const obsRectData = new Float32Array(MAX_OBS * 4);
       const obsMetaData = new Float32Array(MAX_OBS * 4);
 
+      const maxGpuDim = Math.min(
+        gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096,
+        gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096,
+        (gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [4096, 4096])[1] || 4096,
+        6144
+      ) - 32;
+
       function resizeBeamCanvas() {
         viewW = Math.max(1, window.innerWidth || 1280);
         viewH = Math.max(1, window.innerHeight || 800);
-        const dpr = window.devicePixelRatio || 1;
-        const targetDpr = Math.min(dpr, viewW < 768 ? 1.0 : 1.15);
+        stageW = Math.max(1, stageEl.clientWidth || viewW);
+        stageH = Math.max(200, stageEl.offsetHeight || 4000);
+        canvasCssH = stageH + OVERLAP_Y * 2.0;
 
-        const nextW = Math.max(1, Math.round(viewW * targetDpr));
-        const nextH = Math.max(1, Math.round(viewH * targetDpr));
+        // Pre-rendered cushion above & below viewport so fast compositor scrolling NEVER separates Hero/Footer/Cards
+        winPad = Math.min(360, Math.round(viewH * 0.45));
+        winCssH = Math.min(canvasCssH, viewH + winPad * 2);
+        canvas.style.height = winCssH + 'px';
+
+        // Crisp retina DPR on mobile (1.85) + balanced DPR on desktop (1.25)
+        const dpr = window.devicePixelRatio || 1;
+        const capDpr = viewW < 768 ? 1.85 : 1.25;
+        const targetDprX = Math.min(dpr, capDpr, maxGpuDim / stageW);
+        const targetDprY = Math.min(dpr, capDpr, maxGpuDim / winCssH);
+
+        const nextW = Math.max(1, Math.round(stageW * targetDprX));
+        const nextH = Math.max(1, Math.round(winCssH * targetDprY));
         if (canvas.width !== nextW || canvas.height !== nextH) {
           canvas.width = nextW;
           canvas.height = nextH;
         }
-        scaleX = canvas.width / viewW;
-        scaleY = canvas.height / viewH;
+        scaleX = canvas.width / stageW;
+        scaleY = canvas.height / winCssH;
         gl.viewport(0, 0, canvas.width, canvas.height);
+        winTop = -1; // Force clean re-anchor on next render
       }
 
       // Transform-immune document offset helper (ignores .reveal translateY so laser sits pixel-flush on cards)
@@ -3392,11 +3418,8 @@
       function measureLayout() {
         resizeBeamCanvas();
         const stageOff = getDocOffset(stageEl);
-        stageW = Math.max(1, stageEl.clientWidth || viewW);
-        stageH = Math.max(200, stageEl.offsetHeight || 4000);
         stageLeft = stageOff.x;
         stageDocTop = stageOff.y;
-        canvasCssH = stageH + OVERLAP_Y * 2.0;
         topH = Math.max(120.0, funnelSpacer.offsetHeight || 200.0);
         botH = Math.max(120.0, flareSpacer.offsetHeight || 210.0);
 
@@ -3483,7 +3506,13 @@
         startBeamLoop();
       };
 
-      window.addEventListener('resize', scheduleRemeasure);
+      window.addEventListener('resize', () => {
+        // Ignore minor mobile URL-bar show/hide height shifts mid-scroll to prevent jitter & reallocations
+        const curW = window.innerWidth || 1280;
+        const curH = window.innerHeight || 800;
+        if (Math.abs(curW - viewW) < 2 && Math.abs(curH - viewH) < 170) return;
+        scheduleRemeasure();
+      });
       if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(scheduleRemeasure);
         ro.observe(stageEl);
@@ -3511,7 +3540,7 @@
         const visY0 = curScroll - (stageDocTop - OVERLAP_Y);
         const visY1 = visY0 + viewH;
 
-        if (visY1 <= 0 || visY0 >= canvasCssH) {
+        if (visY1 <= -winPad || visY0 >= canvasCssH + winPad) {
           if (!clearedOutside) {
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
@@ -3521,16 +3550,30 @@
         }
         clearedOutside = false;
 
+        // Document-anchored windowed positioning:
+        // Only reposition the canvas window when viewport nears the cushion margin;
+        // between shifts, the GPU compositor scrolls the canvas in 100% lockstep with Hero, Cards & Footer!
+        const maxWinTop = Math.max(0, canvasCssH - winCssH);
+        const margin = winPad * 0.30;
+        const nearTop = winTop > 0 && visY0 < winTop + margin;
+        const nearBot = winTop < maxWinTop && visY1 > winTop + winCssH - margin;
+        if (winTop < 0 || nearTop || nearBot) {
+          winTop = Math.max(0, Math.min(maxWinTop, Math.round(visY0 - winPad)));
+          canvas.style.transform = 'translate3d(0,' + (winTop - OVERLAP_Y) + 'px,0)';
+        }
+
+        const winBot = winTop + winCssH;
+
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
 
-        // Select only cached obstacles intersecting current viewport (+ generous trumpet/spill cushion)
+        // Select cached obstacles intersecting the entire pre-rendered cushion window [winTop .. winBot]
         let count = 0;
         for (let i = 0; i < cachedObstacles.length && count < MAX_OBS; i++) {
           const o = cachedObstacles[i];
           const minReach = o.top - 210.0;
           const maxReach = (o.mode > 2.5 ? o.bot + 40.0 : o.bot + 135.0);
-          if (maxReach < visY0 || minReach > visY1) continue;
+          if (maxReach < winTop || minReach > winBot) continue;
 
           const i4 = count * 4;
           obsRectData[i4]     = o.cx;
@@ -3545,9 +3588,9 @@
           count++;
         }
 
-        gl.uniform2f(uViewSizeLoc, viewW, viewH);
+        gl.uniform2f(uViewSizeLoc, stageW, winCssH);
         gl.uniform2f(uStageSizeLoc, stageW, canvasCssH);
-        gl.uniform2f(uViewOffsetLoc, stageLeft, visY0);
+        gl.uniform2f(uViewOffsetLoc, 0.0, winTop);
         gl.uniform2f(uScaleLoc, scaleX, scaleY);
         gl.uniform1f(uTimeLoc, (now - startTime) * 0.001);
         gl.uniform1f(uScrollVelLoc, smoothScrollVel);
@@ -3578,7 +3621,7 @@
           gl.clear(gl.COLOR_BUFFER_BIT);
           clearedOutside = true;
         }
-      }, { rootMargin: '260px 0px', threshold: 0.001 }).observe(stageEl);
+      }, { rootMargin: '420px 0px', threshold: 0.001 }).observe(stageEl);
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && beamInRange) startBeamLoop();
